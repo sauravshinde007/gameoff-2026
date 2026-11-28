@@ -31,6 +31,18 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 
 
+## Story day ending: new title, and a disabled "Day 2 coming" button until the next day exists.
+func set_day_complete(title: String, next_label: String = "Day 2 coming") -> void:
+	title_label.text = title
+	var next_button: Button = Button.new()
+	next_button.text = next_label
+	next_button.disabled = true
+	next_button.custom_minimum_size = restart_button.custom_minimum_size
+	next_button.add_theme_font_size_override("font_size", 28)
+	restart_button.get_parent().add_child(next_button)
+	restart_button.get_parent().move_child(next_button, 0)
+
+
 func show_screen(report: Dictionary = {}) -> void:
 	if not report.is_empty():
 		closing_label.text = ShiftReport.to_text(report)

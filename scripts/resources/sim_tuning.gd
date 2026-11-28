@@ -72,10 +72,16 @@ extends Resource
 @export var spawn_interval_minutes: int = 45
 ## Shift minutes a guest must have stayed before they can come to check out.
 @export var min_stay_minutes: int = 150
+## Most generated guests are long-stay: they settle in and only check out after this many minutes.
+@export var long_stay_minutes: int = 480
+## Chance a generated guest is long-stay. The rest leave after min_stay_minutes.
+@export_range(0.0, 1.0) var long_stay_chance: float = 0.7
 ## Guests already in rooms at shift start count as having stayed this long.
 @export var preexisting_stay_minutes: int = 600
 ## Real seconds a generated guest waits at the desk before giving up on check-in.
 @export var desk_patience_seconds: float = 120.0
+## Same, once no room at all is free (nothing to assign): they give up much sooner.
+@export var no_room_patience_seconds: float = 40.0
 
 
 ## Named outcomes are the only way satisfaction changes. Unknown names change nothing.

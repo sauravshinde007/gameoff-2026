@@ -12,6 +12,8 @@ var issued_key_room_id: int = 0
 
 var _rooms: Array[RoomData] = []
 var _reservations: Array[ReservationData] = []
+## Held rooms: room id -> guest name the room is kept for (story guests). Held + free = RESERVED.
+var _holds: Dictionary[int, String] = {}
 
 
 func _ready() -> void:
@@ -22,6 +24,7 @@ func _ready() -> void:
 func reset() -> void:
 	_rooms.clear()
 	_reservations.clear()
+	_holds.clear()
 	issued_key_room_id = 0
 	for r: RoomData in database.rooms:
 		_rooms.append(r.duplicate() as RoomData)
@@ -76,18 +79,27 @@ func cancel_reservation(reservation_id: String) -> bool:
 	return true
 
 
-## Assign an AVAILABLE room to a reservation. Returns false if refused.
+## Assign an AVAILABLE room (or a RESERVED room held for this guest) to a reservation.
+## Returns false if refused. Any room still held for this guest is released.
 func assign_room(room_id: int, reservation_id: String) -> bool:
 	var r: RoomData = get_room(room_id)
 	var res: ReservationData = get_reservation(reservation_id)
-	if r == null or res == null or r.status != RoomData.Status.AVAILABLE:
+	if r == null or res == null:
 		return false
+	var held_for_guest: bool = r.status == RoomData.Status.RESERVED and get_holder(room_id) == res.guest_name
+	if r.status != RoomData.Status.AVAILABLE and not held_for_guest:
+		return false
+	_holds.erase(room_id)
 	r.status = RoomData.Status.OCCUPIED
 	r.guest_name = res.guest_name
 	r.key_issued = false
 	res.room_id = room_id
 	res.status = ReservationData.Status.CHECKED_IN
 	room_status_changed.emit(room_id, r.status)
+	# After the reservation is checked in, so a listener cannot hold the room for them again.
+	for other: int in _holds.keys():
+		if _holds[other] == res.guest_name:
+			release_hold(other)
 	reservations_changed.emit()
 	key_state_changed.emit()
 	return true
@@ -111,12 +123,62 @@ func check_out(room_id: int) -> bool:
 	return true
 
 
-## Needs Cleaning -> Available. Refused for any other state.
+## Needs Cleaning -> Available (Reserved if the room is held). Refused for any other state.
 func mark_clean(room_id: int) -> bool:
 	var r: RoomData = get_room(room_id)
 	if r == null or r.status != RoomData.Status.NEEDS_CLEANING:
 		return false
-	r.status = RoomData.Status.AVAILABLE
+	r.status = RoomData.Status.RESERVED if _holds.has(room_id) else RoomData.Status.AVAILABLE
+	room_status_changed.emit(room_id, r.status)
+	return true
+
+
+## Closes a room for good (story: Room 06). It is never assigned, cleaned or faulted.
+func set_out_of_order(room_id: int) -> bool:
+	var r: RoomData = get_room(room_id)
+	if r == null or r.status == RoomData.Status.OCCUPIED:
+		return false
+	r.status = RoomData.Status.OUT_OF_ORDER
+	room_status_changed.emit(room_id, r.status)
+	key_state_changed.emit()
+	return true
+
+
+## Keeps a room for one guest (story). A free room shows RESERVED at once; an occupied or dirty
+## room becomes RESERVED once it is clean. Only that guest can be assigned it. False if the room
+## is closed or already held.
+func hold_room(room_id: int, holder_name: String) -> bool:
+	var r: RoomData = get_room(room_id)
+	if r == null or r.status == RoomData.Status.OUT_OF_ORDER or _holds.has(room_id):
+		return false
+	_holds[room_id] = holder_name
+	if r.status == RoomData.Status.AVAILABLE:
+		r.status = RoomData.Status.RESERVED
+		room_status_changed.emit(room_id, r.status)
+	return true
+
+
+func release_hold(room_id: int) -> void:
+	if not _holds.has(room_id):
+		return
+	_holds.erase(room_id)
+	var r: RoomData = get_room(room_id)
+	if r != null and r.status == RoomData.Status.RESERVED:
+		r.status = RoomData.Status.AVAILABLE
+		room_status_changed.emit(room_id, r.status)
+
+
+## Guest name the room is held for, or "".
+func get_holder(room_id: int) -> String:
+	return _holds.get(room_id, "")
+
+
+## Available -> Needs Cleaning (story: a room that starts the day dirty).
+func set_needs_cleaning(room_id: int) -> bool:
+	var r: RoomData = get_room(room_id)
+	if r == null or r.status != RoomData.Status.AVAILABLE:
+		return false
+	r.status = RoomData.Status.NEEDS_CLEANING
 	room_status_changed.emit(room_id, r.status)
 	return true
 
@@ -165,6 +227,15 @@ func take_key(room_id: int) -> bool:
 	if not can_take_key(room_id):
 		return false
 	issued_key_room_id = room_id
+	key_state_changed.emit()
+	return true
+
+
+## Put the held key back on its hook.
+func return_key() -> bool:
+	if issued_key_room_id == 0:
+		return false
+	issued_key_room_id = 0
 	key_state_changed.emit()
 	return true
 

@@ -64,6 +64,17 @@ func get_exact_minute() -> float:
 	return minf(data.start_minute + _elapsed_minutes, float(data.end_minute))
 
 
+## Debug: jump straight to the end of the shift.
+func debug_end_now() -> void:
+	if _minute >= data.end_minute:
+		return
+	_elapsed_minutes = float(data.end_minute - data.start_minute)
+	_minute = data.end_minute
+	running = false
+	time_changed.emit(_minute)
+	shift_ended.emit()
+
+
 ## Pause the clock until every hold is released.
 func hold(reason: StringName) -> void:
 	_holds[reason] = true

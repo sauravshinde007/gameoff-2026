@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EventDatabase" format=3 uid="uid://b4j85c75xfe43"]
+
+[ext_resource type="Script" uid="uid://dylb85ekck5xw" path="res://scripts/resources/event_database.gd" id="1_db"]
+[ext_resource type="Script" uid="uid://dug7bqkla6w14" path="res://scripts/resources/event_data.gd" id="2_ev"]
+[ext_resource type="Resource" uid="uid://bkroiln0wfv2f" path="res://data/dialogue/story/walt_day1.tres" id="3_walt"]
+
+[sub_resource type="Resource" id="E_walt"]
+script = ExtResource("2_ev")
+id = &"walt_call_d1"
+trigger_minute = 480
+phone_call = ExtResource("3_walt")
+
+[resource]
+script = ExtResource("1_db")
+events = Array[ExtResource("2_ev")]([SubResource("E_walt")])

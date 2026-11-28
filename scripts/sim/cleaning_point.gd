@@ -9,6 +9,8 @@ extends Node3D
 
 @onready var interactable: Interactable = $Interactable
 @onready var shape: CollisionShape3D = $Interactable/CollisionShape3D
+## Mess on the floor while the room needs cleaning.
+@onready var dirt: Node3D = get_node_or_null(^"Dirt") as Node3D
 
 var _busy: bool = false
 
@@ -32,6 +34,8 @@ func _on_room_status_changed(changed_id: int, _status: int) -> void:
 func _refresh() -> void:
 	var dirty: bool = RoomManager.get_status(room_id) == RoomData.Status.NEEDS_CLEANING
 	interactable.enabled = dirty and not _busy
+	if dirt != null:
+		dirt.visible = dirty
 
 
 func _say(text: String) -> void:

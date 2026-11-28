@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Mr. Hale"
+text = "Morning. Checking out. Huh, you're new."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "First day. I'm Amy."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Mr. Hale"
+text = "Walt checked me in last night. Barely said a word."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "That sounds like him, from what I've heard."
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Mr. Hale"
+text = "You look young for a place this far out."
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Needed the work. It pays cash, at least."
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "Mr. Hale"
+text = "Fair enough. Here's the key. Good luck, Amy."
+
+[resource]
+script = ExtResource("1_d")
+id = &"day1_hale_checkout"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6")])

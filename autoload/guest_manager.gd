@@ -60,6 +60,17 @@ func get_guests() -> Array[GuestRecord]:
 	return _guests
 
 
+## Average satisfaction of the guests who have not left, or -1 when there are none.
+func get_average_satisfaction() -> int:
+	var total: int = 0
+	var count: int = 0
+	for g: GuestRecord in _guests:
+		if g.state != GuestRecord.State.GONE:
+			total += g.satisfaction
+			count += 1
+	return roundi(float(total) / count) if count > 0 else -1
+
+
 func get_guest(guest_id: int) -> GuestRecord:
 	for g: GuestRecord in _guests:
 		if g.id == guest_id:
@@ -138,11 +149,20 @@ func apply_outcome(rec: GuestRecord, outcome: StringName) -> void:
 	satisfaction_changed.emit(rec.id, rec.satisfaction)
 
 
+## Direct satisfaction change (story choices). Clamped 0-100.
+func adjust_satisfaction(rec: GuestRecord, delta: int) -> void:
+	if rec == null or delta == 0:
+		return
+	rec.satisfaction = clampi(rec.satisfaction + delta, 0, 100)
+	satisfaction_changed.emit(rec.id, rec.satisfaction)
+
+
 ## Staying guests who have stayed long enough, whose room is really theirs (occupied, key given).
 func get_checkout_candidates(minute: int, min_stay_minutes: int) -> Array[GuestRecord]:
 	var out: Array[GuestRecord] = []
 	for g: GuestRecord in _guests:
-		if g.state != GuestRecord.State.STAYING or minute - g.checkin_minute < min_stay_minutes:
+		var needed: int = g.stay_minutes if g.stay_minutes > 0 else min_stay_minutes
+		if g.persistent or g.state != GuestRecord.State.STAYING or minute - g.checkin_minute < needed:
 			continue
 		var room: RoomData = RoomManager.get_room(g.room_id)
 		if room != null and room.status == RoomData.Status.OCCUPIED and room.key_issued:

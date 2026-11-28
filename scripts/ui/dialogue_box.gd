@@ -9,12 +9,13 @@ extends CanvasLayer
 @export var punctuation_pause: float = 0.3
 ## Name of the talk sound. It plays only while text is typing and stops at pauses and line end.
 @export var talk_sfx: StringName = &"type_blip"
-@export var player_speaker: String = "You"
+## Speaker names drawn as the player (no name tag, player colour).
+@export var player_speakers: PackedStringArray = PackedStringArray(["You", "Amy"])
 ## Vertical position of a line (fraction of screen height).
 @export var npc_line_y: float = 0.74
 @export var player_line_y: float = 0.85
-@export var npc_font_size: int = 30
-@export var player_font_size: int = 26
+@export var npc_font_size: int = 33
+@export var player_font_size: int = 33
 @export var npc_color: Color = Color(1, 1, 1)
 @export var player_color: Color = Color(0.8, 0.88, 1.0)
 ## Speaker name drawn above NPC lines (not shown for the player).
@@ -23,13 +24,14 @@ extends CanvasLayer
 @export var name_gap: float = 0.05
 @export var name_line_spacing: float = 0.035
 
-## The game's custom VCR font, emboldened.
-const SUBTITLE_FONT: Font = preload("res://assets/fonts/subtitle_bold_font.tres")
+## Dialogue font: m6x11 pixel font. Sizes that are multiples of 11 stay crisp.
+const SUBTITLE_FONT: Font = preload("res://assets/fonts/m6x11.ttf")
 
 @onready var text_label: Label = %TextLabel
 @onready var name_label: Label = %NameLabel
 @onready var choices_box: VBoxContainer = %ChoicesBox
 @onready var hint_label: Label = %HintLabel
+@onready var skip_label: Label = %SkipLabel
 
 var _typing: bool = false
 var _choosing: bool = false
@@ -47,6 +49,10 @@ func _ready() -> void:
 	text_label.add_theme_font_override("font", SUBTITLE_FONT)
 	hint_label.add_theme_font_override("font", SUBTITLE_FONT)
 	name_label.add_theme_font_override("font", SUBTITLE_FONT)
+	name_label.add_theme_font_size_override("font_size", 22)
+	hint_label.add_theme_font_size_override("font_size", 22)
+	skip_label.add_theme_font_override("font", SUBTITLE_FONT)
+	skip_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", name_color)
 	DialogueManager.dialogue_started.connect(_on_started)
 	DialogueManager.line_shown.connect(_on_line)
@@ -87,6 +93,10 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or _choosing:
 		return
+	if event.is_action_pressed("skip_dialogue"):
+		get_viewport().set_input_as_handled()
+		DialogueManager.skip()
+		return
 	var is_click: bool = event is InputEventMouseButton and event.pressed \
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
 	if event.is_action_pressed("interact") or is_click:
@@ -100,13 +110,14 @@ func _input(event: InputEvent) -> void:
 func _on_started(_id: StringName) -> void:
 	_clear_choices()
 	visible = true
+	skip_label.visible = true
 	get_tree().call_group("player", "set_controls_enabled", false)
 
 
 func _on_line(speaker: String, text: String) -> void:
 	_choosing = false
 	_clear_choices()
-	var is_player: bool = speaker == player_speaker
+	var is_player: bool = speaker in player_speakers
 	var y: float = player_line_y if is_player else npc_line_y
 	text_label.anchor_top = y
 	text_label.anchor_bottom = y + 0.1
@@ -125,7 +136,12 @@ func _on_line(speaker: String, text: String) -> void:
 
 func _on_choices(options: PackedStringArray) -> void:
 	_choosing = true
+	_typing = false
+	_talk_player.stop()
+	set_process(false)
+	text_label.visible_characters = -1
 	hint_label.visible = false
+	skip_label.visible = false
 	for i: int in options.size():
 		choices_box.add_child(_make_choice_button(options[i], i))
 	(choices_box.get_child(0) as Button).grab_focus()
@@ -138,6 +154,7 @@ func _on_finished(_id: StringName, _choice: int) -> void:
 	set_process(false)
 	_clear_choices()
 	name_label.visible = false
+	skip_label.visible = false
 	visible = false
 	get_tree().call_group("player", "set_controls_enabled", true)
 
@@ -185,7 +202,7 @@ func _make_choice_button(text: String, index: int) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_override("font", SUBTITLE_FONT)
-	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_font_size_override("font_size", 33)
 	b.add_theme_constant_override("outline_size", 8)
 	b.add_theme_color_override("font_outline_color", Color.BLACK)
 	b.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))

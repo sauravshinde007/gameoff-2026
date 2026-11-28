@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="TaskDatabase" format=3 uid="uid://dnxv2oknik6um"]
+
+[ext_resource type="Script" uid="uid://cwswsvw8pajjl" path="res://scripts/resources/task_database.gd" id="1_db"]
+[ext_resource type="Script" uid="uid://bydolre5rr267" path="res://scripts/resources/task_data.gd" id="2_task"]
+
+[sub_resource type="Resource" id="T_phone"]
+script = ExtResource("2_task")
+id = &"answer_phone"
+text = "Answer the telephone."
+category = &"duty"
+
+[sub_resource type="Resource" id="T_register"]
+script = ExtResource("2_task")
+id = &"read_register"
+text = "Check the guest register."
+category = &"duty"
+
+[sub_resource type="Resource" id="T_checkin"]
+script = ExtResource("2_task")
+id = &"check_in_guest"
+text = "Check in the guest at the desk."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_rooms"]
+script = ExtResource("2_task")
+id = &"review_rooms"
+text = "Review room availability on the computer."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_checkout"]
+script = ExtResource("2_task")
+id = &"check_out_guest"
+text = "Check a guest out at the desk."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_clean"]
+script = ExtResource("2_task")
+id = &"clean_room"
+text = "Clean the room that needs it."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_generator"]
+script = ExtResource("2_task")
+id = &"check_generator"
+text = "Check the generator in the rear yard."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_chest"]
+script = ExtResource("2_task")
+id = &"look_tool_chest"
+text = "Look in the tool chest by the generator, then close it."
+category = &"duty"
+mandatory = true
+
+[resource]
+script = ExtResource("1_db")
+tasks = Array[ExtResource("2_task")]([SubResource("T_phone"), SubResource("T_register"), SubResource("T_checkin"), SubResource("T_rooms"), SubResource("T_checkout"), SubResource("T_clean"), SubResource("T_generator"), SubResource("T_chest")])
+note_title = "WALT"
+note_text = "Check IDs.
+Don't leave the desk dark.
+Keep the generator fed.
+Look in the tool chest by the generator, then shut it.
+Tools always go back where they came from.
+
+Room 06 is closed. Don't rent it, don't clean it, don't open it.
+
+I take the desk at night. We never overlap. Leave notes, I'll leave mine."

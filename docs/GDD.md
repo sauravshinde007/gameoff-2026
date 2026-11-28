@@ -13,12 +13,16 @@
 **Platform:** Windows / Linux\
 **Players:** Single-player
 
-> **Document status:** The original MVP and expanded motel environment
-> have been implemented. This document now defines the approved
-> direction for **Motel Simulator V1**. The simulator is designed to be
-> story-independent. The final story, antagonist, horror incidents,
-> survival mechanics, scoring and endings remain undecided and must not
-> be invented or implemented as part of Simulator V1.
+> **Document status:** The original MVP, expanded motel environment and
+> Motel Simulator V1 have been implemented. The story of the game is
+> defined in `docs/STORY_DRAFT.md` (a four-day game plus a morning
+> ending, realistic horror). It is built incrementally and may change
+> with the user's approval. The simulator systems themselves stay
+> story-independent: the story is a layer on top. Where this GDD says
+> the story, antagonist, horror incidents, survival mechanics or endings
+> are undecided or excluded, read that as "see STORY_DRAFT.md". The
+> simulator-only exclusions (upgrades, employees, loans and so on) still
+> apply.
 
 ------------------------------------------------------------------------
 
@@ -66,8 +70,8 @@ not become a constant countdown or punishing time-management challenge.
     priority and enough time to move around.
 5.  **Incremental implementation:** Extend existing systems rather than
     replacing them.
-6.  **Story independence:** No story, horror, antagonist or survival
-    assumptions in Simulator V1.
+6.  **Story as a layer:** Simulator systems carry no story assumptions.
+    The story (`docs/STORY_DRAFT.md`) is added on top, incrementally.
 
 ------------------------------------------------------------------------
 
@@ -98,8 +102,8 @@ not become a constant countdown or punishing time-management challenge.
 
   Motel upgrades                      Excluded from V1
 
-  Story and horror                    Independent; not part of simulator
-                                      implementation
+  Story and horror                    Separate layer, defined in
+                                      STORY_DRAFT.md
   -----------------------------------------------------------------------
 
 The 3--5 physical guest target is a balancing goal, not a requirement to
@@ -643,8 +647,10 @@ The existing ShiftManager and clock must be inspected and preserved.
 Simulator V1 may integrate task generation and shift reports with the
 existing shift lifecycle.
 
-The final campaign length, day count, exact shift schedule and story
-progression are not defined here. Do not invent them.
+The campaign is four shift days plus a morning ending. Per-day shift
+lengths, story progression and which mechanics are introduced each day
+are defined in `docs/STORY_DRAFT.md` (sections 6, 6a and 7). Do not
+invent values the draft does not give; keep them configurable.
 
 A shift should: 1. Begin using the existing shift flow. 2. Present
 instructions and current motel state. 3. Allow regular and generated
@@ -663,9 +669,9 @@ hiring/management. - Loans, bankruptcy or complex accounting. - Taxes,
 investments or dynamic pricing. - Advanced NPC personalities or
 autonomous schedules. - Complex dialogue trees. - Large inventory grids,
 crafting or weight simulation. - Vehicle driving. - Detailed cleaning
-physics. - Complex motel reputation/review systems. - Story progression
-or narrative clues. - Horror incidents, criminals, stalkers, ghosts or
-survival mechanics. - Scoring, grades, endings or win/loss conditions. -
+physics. - Complex motel reputation/review systems. - Scoring and
+grades. - Story, horror, criminals and endings are NOT excluded; they
+come from `STORY_DRAFT.md`, not from the simulator systems. -
 Additional large locations.
 
 ------------------------------------------------------------------------
@@ -774,27 +780,34 @@ can be checked in/out using the room system. - Physical and telephone
 requests can be received and completed. - Cleaning and supply tasks use
 the existing accessible spaces. - Inventory quantities cannot become
 negative. - Generated tasks remain within the intended workload. - The
-shift can be completed and summarized. - No story or horror content has
-been introduced.
+shift can be completed and summarized. - Simulator systems contain no
+story logic (story lives in a separate layer, `STORY_DRAFT.md`).
 
 Headless validation does not replace in-editor visual inspection.
 
 ------------------------------------------------------------------------
 
-# 17. Story and Horror Independence
+# 17. Story and Horror
 
-Simulator V1 is deliberately story-independent.
+Simulator V1 was built story-independent and stays a stable foundation.
+The story is a separate layer, defined in `docs/STORY_DRAFT.md`, the
+source of truth for premise, cast, backstory, the four-day script, the
+mechanics rollout, background NPCs and the story-specific mechanics.
 
-The current creative preference for a grounded human threat is not
-authorization to implement any antagonist, criminal AI, suspicious
-guest, scripted encounter or survival mechanic.
+Rules for the layer:
+
+-   Build it incrementally, following the draft's build order, with the
+    user's approval before each increment.
+-   The draft can change. Propose changes to the user; update the draft
+    only after approval.
+-   Open questions in the draft are undecided; ask before depending on
+    one.
+-   Horror is realistic. No supernatural elements.
+-   Do not invent story content the draft does not contain.
+-   Free Roam stays independent of story and simulator systems.
 
 The previous MVP Room 13 incident was retired and removed on 2026-11-14.
 It is not canon and must not be restored.
-
-Build the motel simulator as a stable foundation. Future narrative and
-horror systems will be designed separately and layered onto this
-foundation only after explicit approval.
 
 ------------------------------------------------------------------------
 
@@ -808,7 +821,7 @@ ambiguities or conflicts. 6. Implement only the currently approved
 milestone. 7. Validate and report the result.
 
 Do not independently expand scope, silently replace existing systems or
-invent story content.
+invent story content. Story content comes from `STORY_DRAFT.md`.
 
 **The goal is a compact, atmospheric, playable motel job simulator with
 meaningful physical interactions and simple connected management

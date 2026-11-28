@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.32, 0.32, 0.34, 1)
+roughness = 0.6
+metallic = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_lock"]
+albedo_color = Color(0.55, 0.45, 0.15, 1)
+roughness = 0.5
+metallic = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_tape"]
+albedo_color = Color(0.92, 0.76, 0.1, 1)
+roughness = 1.0
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="Mesh_hasp"]
+size = Vector3(0.14, 0.05, 0.02)
+
+[sub_resource type="BoxMesh" id="Mesh_body"]
+size = Vector3(0.07, 0.08, 0.04)
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+size = Vector3(0.012, 0.05, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_top"]
+size = Vector3(0.06, 0.012, 0.012)
+
+[sub_resource type="BoxMesh" id="Mesh_tape"]
+size = Vector3(1.05, 0.07, 0.004)
+
+[node name="RoomPadlock" type="Node3D"]
+
+[node name="Hasp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.14, 0.06)
+mesh = SubResource("Mesh_hasp")
+surface_material_override/0 = SubResource("Mat_metal")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.07, 0.075)
+mesh = SubResource("Mesh_body")
+surface_material_override/0 = SubResource("Mat_lock")
+
+[node name="ShackleL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.272, 0.13, 0.075)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_metal")
+
+[node name="ShackleR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.328, 0.13, 0.075)
+mesh = SubResource("Mesh_arm")
+surface_material_override/0 = SubResource("Mat_metal")
+
+[node name="ShackleTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.161, 0.075)
+mesh = SubResource("Mesh_top")
+surface_material_override/0 = SubResource("Mat_metal")
+
+[node name="TapeA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, 0.5, 0, -0.5, 0.866, 0, 0, 0, 1, 0, 0.35, 0.058)
+mesh = SubResource("Mesh_tape")
+surface_material_override/0 = SubResource("Mat_tape")
+
+[node name="TapeB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866, -0.5, 0, 0.5, 0.866, 0, 0, 0, 1, 0, -0.35, 0.064)
+mesh = SubResource("Mesh_tape")
+surface_material_override/0 = SubResource("Mat_tape")

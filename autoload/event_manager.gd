@@ -37,6 +37,17 @@ func has_flag(flag: StringName) -> bool:
 	return _flags.get(flag, false)
 
 
+## Every flag set so far (SaveGame writes these at the end of a day).
+func get_flags() -> Array[StringName]:
+	return _flags.keys()
+
+
+## Puts saved flags back without emitting flag_set (a Continue starts a new day).
+func restore_flags(flags: Array) -> void:
+	for flag: Variant in flags:
+		_flags[StringName(str(flag))] = true
+
+
 func _process(_delta: float) -> void:
 	if _pending.is_empty():
 		return

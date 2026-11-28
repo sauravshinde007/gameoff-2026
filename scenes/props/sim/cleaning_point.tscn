@@ -3,6 +3,54 @@
 [ext_resource type="Script" path="res://scripts/sim/cleaning_point.gd" id="1_s"]
 [ext_resource type="Script" path="res://scripts/components/interactable.gd" id="2_inter"]
 
+[sub_resource type="StandardMaterial3D" id="M_stain"]
+transparency = 1
+albedo_color = Color(0.22, 0.15, 0.08, 0.75)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_towel"]
+albedo_color = Color(0.82, 0.8, 0.74, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_bottle"]
+albedo_color = Color(0.2, 0.35, 0.18, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="M_card"]
+albedo_color = Color(0.62, 0.48, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_paper"]
+albedo_color = Color(0.9, 0.9, 0.86, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Stain_big"]
+size = Vector2(0.6, 0.4)
+
+[sub_resource type="PlaneMesh" id="Stain_small"]
+size = Vector2(0.4, 0.3)
+
+[sub_resource type="BoxMesh" id="Towel"]
+size = Vector3(0.45, 0.05, 0.3)
+
+[sub_resource type="BoxMesh" id="TowelB"]
+size = Vector3(0.3, 0.09, 0.25)
+
+[sub_resource type="CylinderMesh" id="Bottle"]
+top_radius = 0.02
+bottom_radius = 0.035
+height = 0.22
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="Pizza"]
+size = Vector3(0.36, 0.04, 0.36)
+
+[sub_resource type="SphereMesh" id="Paper"]
+radius = 0.05
+height = 0.09
+radial_segments = 6
+rings = 3
+
 [node name="CleaningPoint" type="Node3D"]
 script = ExtResource("1_s")
 
@@ -15,3 +63,72 @@ height = 0.3
 script = ExtResource("2_inter")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+
+[node name="Dirt" type="Node3D" parent="."]
+visible = false
+
+[node name="StainA" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, 0.6, 0.026, 0.6)
+cast_shadow = 0
+mesh = SubResource("Stain_big")
+surface_material_override/0 = SubResource("M_stain")
+
+[node name="StainB" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -0.1, 0.026, 1.4)
+cast_shadow = 0
+mesh = SubResource("Stain_small")
+surface_material_override/0 = SubResource("M_stain")
+
+[node name="StainC" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 0.9, 0.026, -0.2)
+cast_shadow = 0
+mesh = SubResource("Stain_small")
+surface_material_override/0 = SubResource("M_stain")
+
+[node name="Towel" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 0.1, 0.04, 0.9)
+cast_shadow = 0
+mesh = SubResource("Towel")
+surface_material_override/0 = SubResource("M_towel")
+
+[node name="TowelB" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 0.75, 0.06, 1.25)
+cast_shadow = 0
+mesh = SubResource("TowelB")
+surface_material_override/0 = SubResource("M_towel")
+
+[node name="BottleDown" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0, 1, 0, -0.766, 0, 0.6428, 0.6428, 0, 0.766, 0.95, 0.035, 1.6)
+cast_shadow = 0
+mesh = SubResource("Bottle")
+surface_material_override/0 = SubResource("M_bottle")
+
+[node name="BottleUp" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.11, -0.3)
+cast_shadow = 0
+mesh = SubResource("Bottle")
+surface_material_override/0 = SubResource("M_bottle")
+
+[node name="PizzaBox" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, 0.9781, 0.45, 0.045, 1.95)
+cast_shadow = 0
+mesh = SubResource("Pizza")
+surface_material_override/0 = SubResource("M_card")
+
+[node name="PaperA" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.05, 0.2)
+cast_shadow = 0
+mesh = SubResource("Paper")
+surface_material_override/0 = SubResource("M_paper")
+
+[node name="PaperB" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.05, 1.7)
+cast_shadow = 0
+mesh = SubResource("Paper")
+surface_material_override/0 = SubResource("M_paper")
+
+[node name="PaperC" type="MeshInstance3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.05, 0.4)
+cast_shadow = 0
+mesh = SubResource("Paper")
+surface_material_override/0 = SubResource("M_paper")

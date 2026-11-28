@@ -6,6 +6,8 @@ extends Node3D
 ## Emitted when the player uses the key action (see set_key_action). The shift scene decides
 ## what happens (e.g. unlock at the start of the day, lock up at the end).
 signal key_requested(action: String, by: Node)
+## Emitted whenever the door starts opening (true) or closing (false).
+signal open_changed(open: bool)
 
 @export var room_id: int = 0
 ## Prompt/message name for non-guest-room doors (office, laundry...). Empty = "Entrance" or "Room NN".
@@ -46,6 +48,10 @@ var _swing_sign: float = 1.0
 var _key_locked: bool = false
 ## Key action offered to the player ("Unlock", "Lock"); empty = none. Overrides the open/close prompt.
 var _key_action: String = ""
+## Optional rule for the key action: called with the player/opener, true = offer it. When false
+## the door opens and closes normally (e.g. "Lock" only from outside).
+var _key_allowed: Callable = Callable()
+var _key_poll: float = 0.0
 
 
 func _ready() -> void:
@@ -61,7 +67,12 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	RoomManager.room_status_changed.connect(_on_room_status_changed)
 	EventManager.flag_set.connect(_on_flag_set)
+	set_process(false)
 	_refresh_prompt()
+
+
+func is_open() -> bool:
+	return _is_open
 
 
 func is_locked() -> bool:
@@ -91,6 +102,7 @@ func set_open(open: bool, opener: Node3D = null) -> void:
 	_swing_tween = create_tween()
 	_swing_tween.tween_property(hinge, "rotation:y", target, open_seconds)
 	_refresh_prompt()
+	open_changed.emit(open)
 
 
 func set_key_locked(locked: bool) -> void:
@@ -101,9 +113,27 @@ func set_key_locked(locked: bool) -> void:
 
 
 ## Offer a key action to the player instead of open/close. Interacting emits key_requested.
-func set_key_action(action: String) -> void:
+## `allowed` (optional) decides per player position whether the action is offered.
+func set_key_action(action: String, allowed: Callable = Callable()) -> void:
 	_key_action = action
+	_key_allowed = allowed if action != "" else Callable()
+	set_process(_key_allowed.is_valid())
 	_refresh_prompt()
+
+
+## While a conditional key action is set, the prompt follows the player's side of the door.
+func _process(delta: float) -> void:
+	_key_poll -= delta
+	if _key_poll > 0.0:
+		return
+	_key_poll = 0.2
+	_refresh_prompt()
+
+
+func _key_offered(by: Node) -> bool:
+	if _key_action == "":
+		return false
+	return not _key_allowed.is_valid() or bool(_key_allowed.call(by))
 
 
 ## Phase 3 calls this (e.g. Room 2's handle slowly turning). seconds < 0 = use handle_turn_seconds.
@@ -170,7 +200,7 @@ func _mesh_aabb(root: Node3D) -> AABB:
 
 
 func _status_text() -> String:
-	if _key_action != "":
+	if _key_offered(get_tree().get_first_node_in_group(&"player") if is_inside_tree() else null):
 		return "%s – %s" % [_display_name(), _key_action]
 	if not is_locked():
 		return "%s – %s" % [_display_name(), "Close" if _is_open else "Open"]
@@ -213,7 +243,7 @@ func _on_flag_set(flag: StringName) -> void:
 
 
 func _on_interacted(by: Node) -> void:
-	if _key_action != "":
+	if _key_offered(by):
 		key_requested.emit(_key_action, by)
 		return
 	if not is_locked():
@@ -228,6 +258,8 @@ func _on_interacted(by: Node) -> void:
 				msg = "Room %02d is vacant. The door is locked." % room_id
 			RoomData.Status.OCCUPIED:
 				msg = "Room %02d is occupied. Better not disturb them." % room_id
+			RoomData.Status.OUT_OF_ORDER:
+				msg = "Room %02d is closed. Padlocked." % room_id
 			_:
 				msg = "Room %02d is closed." % room_id
 	AudioManager.play_sfx(&"door_locked", global_position)

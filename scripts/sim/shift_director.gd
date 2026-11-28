@@ -18,8 +18,14 @@ func _ready() -> void:
 	ShiftManager.time_changed.connect(_on_time_changed)
 
 
+## Story hook: no generated events until this EventManager flag is set. Empty = no gate.
+@export var wait_for_flag: StringName = &""
+
+
 func _on_time_changed(minute: int) -> void:
 	if not ShiftManager.running or _finished:
+		return
+	if wait_for_flag != &"" and not EventManager.has_flag(wait_for_flag):
 		return
 	if _next_minute < 0:
 		_next_minute = minute + tuning.director_first_event_minutes

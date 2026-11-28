@@ -20,16 +20,22 @@ sfx = Dictionary[StringName, String]({
 &"item_drop": "res://assets/audio/sfx/item_drop.wav",
 &"computer_beep": "res://assets/audio/sfx/computer_beep.wav",
 &"ui_click": "res://assets/audio/sfx/ui_click.wav",
-&"end_sting": "res://assets/audio/sfx/end_sting"
+&"end_sting": "res://assets/audio/sfx/end_sting",
+&"cash_collect": "res://assets/audio/sfx/cash-in.wav",
+&"board_thud": "res://assets/audio/sfx/board_thud.wav",
+&"scare_sting": "res://assets/audio/sfx/scare_sting.mp3"
 })
 loops = Dictionary[StringName, String]({
 &"call_static": "res://assets/audio/sfx/call_static.mp3",
 &"day_ambience": "res://assets/audio/music/day_ambience.mp3",
 &"night_ambience": "res://assets/audio/music/night_ambience.mp3",
-&"fluorescent_hum": "res://assets/audio/sfx/light_buzz.wav"
+&"fluorescent_hum": "res://assets/audio/sfx/light_buzz.wav",
+&"wind": "res://assets/audio/sfx/wind.mp3"
 })
 volume_db = Dictionary[StringName, float]({
 &"type_blip": 6.0,
 &"night_ambience": -18.0,
-&"day_ambience": 6.0
+&"day_ambience": 6.0,
+&"wind": 9.6,
+&"board_thud": 15.6
 })

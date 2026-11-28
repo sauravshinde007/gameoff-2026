@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "What was that? It came from Room 06."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Walt said the room's closed. Rats in the wall, he said. Probably just that."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "...I should take a look before I go."
+
+[resource]
+script = ExtResource("1_d")
+id = &"amy_d1_hears_noise"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2")])

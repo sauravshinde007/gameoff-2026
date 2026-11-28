@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/mr_gray.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_ask.tres" id="3_dialogue_ask"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_remind_room.tres" id="4_dialogue_remind_room"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_remind_key.tres" id="5_dialogue_remind_key"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_handover.tres" id="6_dialogue_handover"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"gray"
+held_room = 5
+display_name = "Mr. Gray"
+model_scene = ExtResource("2_model")
+arrival_minute = 720
+requested_room = 5
+dialogue_ask = ExtResource("3_dialogue_ask")
+dialogue_remind_room = ExtResource("4_dialogue_remind_room")
+dialogue_remind_key = ExtResource("5_dialogue_remind_key")
+dialogue_handover = ExtResource("6_dialogue_handover")
+tip = 10
+locked_satisfaction = 90
+persistent = true

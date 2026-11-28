@@ -18,6 +18,10 @@ enum Mode { CHECK_IN, CHECK_OUT }
 @export var dialogue_remind_key: DialogueData
 @export var dialogue_handover: DialogueData
 @export var dialogue_checkout: DialogueData
+## Shown after the player tells a waiting guest there is no room.
+@export var dialogue_refused: DialogueData
+## false = the player cannot send this guest away (named story guests).
+@export var can_turn_away: bool = true
 ## The door opens when the guest comes within this distance (metres, horizontal)...
 @export var door_open_distance: float = 1.8
 ## ...and closes again once they are further than this on the other side.
@@ -41,9 +45,13 @@ var mode: Mode = Mode.CHECK_IN
 var spawner: GuestSpawner
 ## Gives up waiting at the desk (generated guests only).
 var has_patience: bool = false
+## Room the guest asks for by number (0 = any). Copied onto their walk-in reservation.
+var requested_room_id: int = 0
 
 var _walk_in: bool = false
 var _asked: bool = false
+var _refusing: bool = false
+var _waited: float = 0.0
 var _handing_over: bool = false
 var _checking_out: bool = false
 var _done: bool = false
@@ -106,6 +114,7 @@ func _create_walk_in_reservation() -> void:
 	var res: ReservationData = ReservationData.new()
 	res.id = GuestManager.next_reservation_id()
 	res.guest_name = record.display_name
+	res.requested_room_id = requested_room_id
 	RoomManager.add_reservation(res)
 	reservation_id = res.id
 	record.reservation_id = res.id
@@ -137,8 +146,15 @@ func _on_interacted(by: Node) -> void:
 			DialogueManager.start(dialogue_remind_key, self)
 
 
-func _on_dialogue_finished(id: StringName, _choice: int) -> void:
-	if _handing_over and id == dialogue_handover.id:
+func _on_dialogue_finished(id: StringName, choice: int) -> void:
+	if dialogue_refused != null and dialogue_remind_room != null and id == dialogue_remind_room.id \
+			and choice == 1 and not _done:
+		_refusing = true
+		DialogueManager.start.call_deferred(dialogue_refused, self)
+	elif _refusing and dialogue_refused != null and id == dialogue_refused.id:
+		_refusing = false
+		_turn_away()
+	elif _handing_over and id == dialogue_handover.id:
 		_handing_over = false
 		_complete_check_in()
 	elif _checking_out and id == dialogue_checkout.id:
@@ -151,7 +167,7 @@ func _on_dialogue_finished(id: StringName, _choice: int) -> void:
 
 func _owns_dialogue(id: StringName) -> bool:
 	for d: DialogueData in [dialogue_ask, dialogue_remind_room, dialogue_remind_key,
-			dialogue_handover, dialogue_checkout]:
+			dialogue_handover, dialogue_checkout, dialogue_refused]:
 		if d != null and d.id == id:
 			return true
 	return false
@@ -208,32 +224,54 @@ func _complete_check_out() -> void:
 	_walk(spawner.route_to_exit(), spawner.doors_for_exit(), _depart)
 
 
-## Generated guests give up on check-in if nobody serves them. (A Timer child, so it dies with the guest.)
+## Generated guests give up on check-in if nobody serves them, much sooner when no room is free.
+## (A Timer child, so it dies with the guest.)
 func _wait_for_patience() -> void:
 	var timer: Timer = Timer.new()
-	timer.one_shot = true
-	timer.wait_time = spawner.tuning.desk_patience_seconds
-	timer.timeout.connect(_on_patience_timeout.bind(timer))
+	timer.wait_time = 1.0
+	timer.timeout.connect(_on_patience_tick)
 	add_child(timer)
 	timer.start()
 
 
-func _on_patience_timeout(timer: Timer) -> void:
+func _on_patience_tick() -> void:
 	var res: ReservationData = RoomManager.get_reservation(reservation_id)
 	if _done or res == null or res.status != ReservationData.Status.PENDING:
 		return
 	if DialogueManager.is_active():
-		timer.start(2.0)
 		return
-	_give_up()
+	_waited += 1.0
+	var no_room: bool = not _any_room_free()
+	var limit: float = spawner.tuning.no_room_patience_seconds if no_room \
+			else spawner.tuning.desk_patience_seconds
+	if _waited >= limit:
+		_give_up(no_room)
 
 
-func _give_up() -> void:
+func _any_room_free() -> bool:
+	for room: RoomData in RoomManager.get_rooms():
+		if room.status == RoomData.Status.AVAILABLE:
+			return true
+	return false
+
+
+func _give_up(no_room: bool = false) -> void:
 	_done = true
 	GuestManager.apply_outcome(record, &"waited_too_long")
 	RoomManager.cancel_reservation(reservation_id)
 	GuestManager.mark_gone(record)
-	get_tree().call_group("hud", "show_message", "%s got tired of waiting and left." % record.display_name)
+	var why: String = "found no free room and left" if no_room else "got tired of waiting and left"
+	get_tree().call_group("hud", "show_message", "%s %s." % [record.display_name, why])
+	_release_desk()
+	_walk(spawner.route_to_exit(), spawner.doors_for_exit(), _depart)
+
+
+## The player told the guest there is no room: they leave to find another motel.
+func _turn_away() -> void:
+	_done = true
+	RoomManager.cancel_reservation(reservation_id)
+	GuestManager.mark_gone(record)
+	get_tree().call_group("hud", "show_message", "%s left to find another motel." % record.display_name)
 	_release_desk()
 	_walk(spawner.route_to_exit(), spawner.doors_for_exit(), _depart)
 
@@ -263,6 +301,7 @@ func _walk(points: PackedVector3Array, doors: Array[Node3D], on_done: Callable) 
 	_walking = true
 	_last_pos = global_position
 	set_process(true)
+	points = NavRoute.expand(get_world_3d(), global_position, points)  # around walls and cars
 	if not points.is_empty():
 		face_toward(points[0])
 	_tween = create_tween()
@@ -329,8 +368,13 @@ func _build_missing_dialogues() -> void:
 		dialogue_ask = _dialogue(&"ask", [[who, opener], [who, "I would like to check in, please."],
 				["You", "Of course. Let me find you on the computer."]])
 	if dialogue_remind_room == null:
-		dialogue_remind_room = _dialogue(&"remind_room", [[who, "Is my room ready yet?"],
-				["You", "Almost. I need to assign it on the computer."]])
+		if can_turn_away and mode == Mode.CHECK_IN:
+			dialogue_remind_room = _dialogue(&"remind_room", [[who, "Is my room ready yet?"]])
+			dialogue_remind_room.choices = PackedStringArray(["One moment, please.", "Sorry, we have no room."])
+			dialogue_refused = _dialogue(&"refused", [[who, "Oh. That's a shame. I'll try somewhere else."]])
+		else:
+			dialogue_remind_room = _dialogue(&"remind_room", [[who, "Is my room ready yet?"],
+					["You", "Almost. I need to assign it on the computer."]])
 	if dialogue_remind_key == null:
 		dialogue_remind_key = _dialogue(&"remind_key", [[who, "Do you have my key?"],
 				["You", "One moment. I will get it from the rack."]])

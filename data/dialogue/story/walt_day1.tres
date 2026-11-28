@@ -1,0 +1,158 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://bkroiln0wfv2f"]
+
+[ext_resource type="Script" uid="uid://bn3cpmd43uwa5" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://boick2s5pjf7x" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "That the new girl? The one from the agency?"
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Yes, it's Amy. I'm at the desk now."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Good. Walt. I own the place. Listen up."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Sure. Is something wrong?"
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "No. I just hate saying things twice."
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Six rooms, one desk. Cash goes in the drawer."
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Then it goes in the ledger. Both, every time."
+
+[sub_resource type="Resource" id="L7"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Drawer and ledger. Got it."
+
+[sub_resource type="Resource" id="L8"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "I sleep days. Nights, I'm the one on this desk."
+
+[sub_resource type="Resource" id="L9"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "So we won't cross paths. Suits me fine."
+
+[sub_resource type="Resource" id="L10"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "What if a guest asks for you?"
+
+[sub_resource type="Resource" id="L11"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Tell them I'm not in yet. Which is true."
+
+[sub_resource type="Resource" id="L12"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Real emergency, fire or worse, ring this number."
+
+[sub_resource type="Resource" id="L13"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Understood. Anything I should know about the generator?"
+
+[sub_resource type="Resource" id="L14"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Yeah. Power out here comes and goes like rumours."
+
+[sub_resource type="Resource" id="L15"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Fill it before it runs low, not after."
+
+[sub_resource type="Resource" id="L16"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Chest by the shed has whatever you need."
+
+[sub_resource type="Resource" id="L17"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Tools go back in when you're done. Every one."
+
+[sub_resource type="Resource" id="L18"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Every tool, back in the chest. Okay."
+
+[sub_resource type="Resource" id="L19"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "One more thing. Room 06 is closed. Burst pipe."
+
+[sub_resource type="Resource" id="L20"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Rats got into the wall too. I'll fix it eventually."
+
+[sub_resource type="Resource" id="L21"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Don't clean it, don't rent it, don't open it."
+
+[sub_resource type="Resource" id="L22"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Understood. Nobody goes near 06."
+
+[sub_resource type="Resource" id="L23"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Guests seem happy with you so far. Keep it up."
+satisfaction_band = 3
+
+[sub_resource type="Resource" id="L24"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Guests are split on you. Could be worse."
+satisfaction_band = 2
+
+[sub_resource type="Resource" id="L25"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "You're losing me customers. Pull yourself together, girl."
+satisfaction_band = 1
+
+[sub_resource type="Resource" id="L26"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "That's it. Don't make me regret hiring you."
+
+[sub_resource type="Resource" id="L27"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I won't. Thanks for the chance, Walt."
+
+[sub_resource type="Resource" id="L28"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Hm. Don't thank me yet."
+
+[resource]
+script = ExtResource("1_d")
+id = &"walt_day1"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6"), SubResource("L7"), SubResource("L8"), SubResource("L9"), SubResource("L10"), SubResource("L11"), SubResource("L12"), SubResource("L13"), SubResource("L14"), SubResource("L15"), SubResource("L16"), SubResource("L17"), SubResource("L18"), SubResource("L19"), SubResource("L20"), SubResource("L21"), SubResource("L22"), SubResource("L23"), SubResource("L24"), SubResource("L25"), SubResource("L26"), SubResource("L27"), SubResource("L28")])
+choices = null

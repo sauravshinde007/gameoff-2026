@@ -10,6 +10,10 @@ extends Node3D
 @export var desk_slots: PackedVector3Array = PackedVector3Array([
 	Vector3(-0.4, 0.0, -0.3), Vector3(-1.5, 0.0, -0.3), Vector3(0.8, 0.0, -0.3)])
 @export var gate_point: Vector3 = Vector3(-14.0, 0.0, 8.5)
+## Where NPCs appear and vanish: both ends of the road, far enough to be lost in the fog.
+## One is picked at random, so guests do not all come the same way.
+@export var road_points: PackedVector3Array = PackedVector3Array([
+	Vector3(-43.0, 0.0, 15.5), Vector3(43.0, 0.0, 15.5)])
 ## Inside the entrance door, on the way to the desk row.
 @export var entrance_inside: Vector3 = Vector3(2.5, 0.0, -0.3)
 ## Outside the entrance door, then the route to the gate (arrival is this reversed).
@@ -50,7 +54,13 @@ func get_active_count() -> int:
 
 # --- Spawning ---------------------------------------------------------------------------------
 
+## false = nobody waits at the desk when the day starts (story days).
+@export var spawn_scripted_guest: bool = true
+
+
 func _spawn_scripted() -> void:
+	if not spawn_scripted_guest:
+		return
 	if RoomManager.get_reservation(scripted_reservation_id) == null:
 		return
 	var rec: GuestRecord = GuestManager.create_guest(scripted_guest_name, scripted_reservation_id)
@@ -66,8 +76,9 @@ func spawn_arrival(walk_in: bool) -> Guest:
 	if slot < 0:
 		return null
 	var rec: GuestRecord = GuestManager.create_guest(pick_name())
+	rec.stay_minutes = _roll_stay_minutes()
 	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_IN, walk_in, true)
-	guest.global_position = gate_point
+	guest.global_position = _pick_road_point()
 	_claim_slot(guest, slot)
 	guest.begin_walk_to_desk(_arrival_points(desk_slots[slot]), doors_for_exit())
 	return guest
@@ -79,11 +90,17 @@ func spawn_reservation_arrival(res: ReservationData) -> Guest:
 	if slot < 0:
 		return null
 	var rec: GuestRecord = GuestManager.create_guest(res.guest_name, res.id)
+	rec.stay_minutes = _roll_stay_minutes()
 	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_IN, false, true)
-	guest.global_position = gate_point
+	guest.global_position = _pick_road_point()
 	_claim_slot(guest, slot)
 	guest.begin_walk_to_desk(_arrival_points(desk_slots[slot]), doors_for_exit())
 	return guest
+
+
+## Most guests are long-stay, a few leave after a short one.
+func _roll_stay_minutes() -> int:
+	return tuning.long_stay_minutes if _rng.randf() < tuning.long_stay_chance else tuning.min_stay_minutes
 
 
 ## A staying guest walks from their room to the desk to check out.
@@ -107,7 +124,53 @@ func spawn_checkout(rec: GuestRecord) -> Guest:
 	return guest
 
 
-func _make_guest(rec: GuestRecord, mode: Guest.Mode, walk_in: bool, generated: bool) -> Guest:
+## A named story guest walks in from the gate as a walk-in. Null if no desk slot is free.
+func spawn_story_guest(profile: StoryGuestData) -> Guest:
+	var slot: int = _free_slot()
+	if slot < 0:
+		return null
+	var rec: GuestRecord = GuestManager.create_guest(profile.display_name)
+	rec.persistent = profile.persistent
+	if profile.locked_satisfaction >= 0:
+		rec.satisfaction = profile.locked_satisfaction
+	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_IN, true, true, profile)
+	guest.global_position = _pick_road_point()
+	_claim_slot(guest, slot)
+	guest.begin_walk_to_desk(_arrival_points(desk_slots[slot]), doors_for_exit())
+	return guest
+
+
+## Story look and dialogue. Must run before the guest enters the tree.
+func _apply_profile(guest: Guest, profile: StoryGuestData) -> void:
+	guest.has_patience = false
+	guest.can_turn_away = false
+	guest.requested_room_id = profile.requested_room
+	if profile.dialogue_ask != null:
+		guest.dialogue_ask = profile.dialogue_ask
+	if profile.dialogue_remind_room != null:
+		guest.dialogue_remind_room = profile.dialogue_remind_room
+	if profile.dialogue_remind_key != null:
+		guest.dialogue_remind_key = profile.dialogue_remind_key
+	if profile.dialogue_handover != null:
+		guest.dialogue_handover = profile.dialogue_handover
+	if profile.model_scene == null:
+		(guest.get_node("Model") as RetroModel).tint = profile.tint
+		return
+	var old: Node3D = guest.get_node("Model") as Node3D
+	var scene_root: Node = profile.model_scene.instantiate()
+	var body: Node3D = scene_root.get_node("Model") as Node3D
+	scene_root.remove_child(body)
+	scene_root.free()
+	body.transform = old.transform
+	guest.remove_child(old)
+	old.free()
+	body.name = "Model"
+	guest.add_child(body)
+	guest.move_child(body, 1)
+
+
+func _make_guest(rec: GuestRecord, mode: Guest.Mode, walk_in: bool, generated: bool,
+		profile: StoryGuestData = null) -> Guest:
 	var guest: Guest = guest_scene.instantiate() as Guest
 	if generated:
 		# The .tres dialogues and the check-in task belong to the scripted guest only.
@@ -115,10 +178,15 @@ func _make_guest(rec: GuestRecord, mode: Guest.Mode, walk_in: bool, generated: b
 		guest.dialogue_remind_room = null
 		guest.dialogue_remind_key = null
 		guest.dialogue_handover = null
-		guest.check_in_task_id = &""
+		# Scripted story guests still tick the desk check-in task (already-done is a no-op).
+		if profile == null:
+			guest.check_in_task_id = &""
 		guest.has_patience = mode == Guest.Mode.CHECK_IN
-		var model: RetroModel = guest.get_node("Model") as RetroModel
-		model.tint = guest_tints[_rng.randi() % guest_tints.size()]
+		if profile == null:
+			var model: RetroModel = guest.get_node("Model") as RetroModel
+			model.tint = guest_tints[_rng.randi() % guest_tints.size()]
+		else:
+			_apply_profile(guest, profile)
 	elif mode == Guest.Mode.CHECK_OUT:
 		guest.dialogue_ask = null
 		guest.dialogue_remind_room = null
@@ -194,7 +262,15 @@ func route_to_exit() -> PackedVector3Array:
 	var points: PackedVector3Array = PackedVector3Array([entrance_inside])
 	points.append_array(exit_points)
 	points.append(gate_point)
+	points.append(_pick_road_point())
 	return points
+
+
+## A random end of the road (far, in the fog): arrivals walk in from it, departures walk off to it.
+func _pick_road_point() -> Vector3:
+	if road_points.is_empty():
+		return gate_point
+	return road_points[_rng.randi() % road_points.size()]
 
 
 func doors_for_room(room_id: int) -> Array[Node3D]:
@@ -218,6 +294,7 @@ func doors_for_exit() -> Array[Node3D]:
 
 func _arrival_points(slot_pos: Vector3) -> PackedVector3Array:
 	var exit_path: PackedVector3Array = route_to_exit()
+	exit_path.remove_at(exit_path.size() - 1)  # the road point: the guest starts there already
 	var points: PackedVector3Array = PackedVector3Array()
 	for i: int in range(exit_path.size() - 2, -1, -1):
 		points.append(exit_path[i])
@@ -238,8 +315,14 @@ func _entrance_door() -> Node3D:
 
 # --- Arrival scheduler ------------------------------------------------------------------------
 
+## Story hook: no generated arrivals until this EventManager flag is set. Empty = no gate.
+@export var wait_for_flag: StringName = &""
+
+
 func _on_time_changed(minute: int) -> void:
 	if not ShiftManager.running:
+		return
+	if wait_for_flag != &"" and not EventManager.has_flag(wait_for_flag):
 		return
 	_spawn_due_bookings(minute)
 	if _next_check_minute < 0:

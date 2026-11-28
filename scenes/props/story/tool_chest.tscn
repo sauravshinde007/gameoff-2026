@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/tool_chest.gd" id="1_chest"]
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="2_inter"]
+
+[sub_resource type="StandardMaterial3D" id="M_body"]
+albedo_color = Color(0.55, 0.12, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="M_inside"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+
+[sub_resource type="StandardMaterial3D" id="M_slot"]
+albedo_color = Color(0.04, 0.04, 0.05, 1)
+
+[sub_resource type="StandardMaterial3D" id="M_steel"]
+albedo_color = Color(0.62, 0.64, 0.68, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="M_wood"]
+albedo_color = Color(0.5, 0.33, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="M_red"]
+albedo_color = Color(0.75, 0.15, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="M_yellow"]
+albedo_color = Color(0.9, 0.75, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="Box_floor"]
+size = Vector3(0.9, 0.04, 0.5)
+
+[sub_resource type="BoxMesh" id="Box_wallx"]
+size = Vector3(0.9, 0.4, 0.04)
+
+[sub_resource type="BoxMesh" id="Box_wallz"]
+size = Vector3(0.04, 0.4, 0.42)
+
+[sub_resource type="BoxMesh" id="Box_lid"]
+size = Vector3(0.94, 0.06, 0.54)
+
+[sub_resource type="BoxMesh" id="Box_tray"]
+size = Vector3(0.82, 0.02, 0.42)
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(0.9, 0.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_area"]
+size = Vector3(1.0, 0.7, 0.65)
+
+[sub_resource type="BoxMesh" id="Tool_0"]
+size = Vector3(0.05, 0.03, 0.28)
+
+[sub_resource type="BoxMesh" id="Tool_1"]
+size = Vector3(0.14, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="Tool_2"]
+size = Vector3(0.04, 0.02, 0.3)
+
+[sub_resource type="BoxMesh" id="Tool_3"]
+size = Vector3(0.09, 0.02, 0.07)
+
+[sub_resource type="BoxMesh" id="Tool_4"]
+size = Vector3(0.05, 0.04, 0.12)
+
+[sub_resource type="BoxMesh" id="Tool_5"]
+size = Vector3(0.015, 0.015, 0.22)
+
+[sub_resource type="BoxMesh" id="Tool_6"]
+size = Vector3(0.03, 0.02, 0.26)
+
+[sub_resource type="BoxMesh" id="Tool_7"]
+size = Vector3(0.03, 0.02, 0.26)
+
+[sub_resource type="BoxMesh" id="Tool_8"]
+size = Vector3(0.08, 0.02, 0.07)
+
+[sub_resource type="BoxMesh" id="Tool_9"]
+size = Vector3(0.07, 0.06, 0.26)
+
+[sub_resource type="BoxMesh" id="Slot_0"]
+size = Vector3(0.16, 0.01, 0.34)
+
+[sub_resource type="BoxMesh" id="Slot_1"]
+size = Vector3(0.12, 0.01, 0.34)
+
+[sub_resource type="BoxMesh" id="Slot_2"]
+size = Vector3(0.09, 0.01, 0.34)
+
+[sub_resource type="BoxMesh" id="Slot_3"]
+size = Vector3(0.14, 0.01, 0.34)
+
+[sub_resource type="BoxMesh" id="Slot_4"]
+size = Vector3(0.11, 0.01, 0.34)
+
+[node name="ToolChest" type="Node3D"]
+script = ExtResource("1_chest")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Box_floor")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="WallFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.23)
+mesh = SubResource("Box_wallx")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="WallBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.23)
+mesh = SubResource("Box_wallx")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="WallLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.43, 0.2, 0)
+mesh = SubResource("Box_wallz")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="WallRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43, 0.2, 0)
+mesh = SubResource("Box_wallz")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="Tray" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
+mesh = SubResource("Box_tray")
+surface_material_override/0 = SubResource("M_inside")
+
+[node name="Slots" type="Node3D" parent="."]
+
+[node name="Slot0" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.285, 0.0)
+mesh = SubResource("Slot_0")
+surface_material_override/0 = SubResource("M_slot")
+
+[node name="Slot1" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.285, 0.0)
+mesh = SubResource("Slot_1")
+surface_material_override/0 = SubResource("M_slot")
+
+[node name="Slot2" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.285, 0.0)
+mesh = SubResource("Slot_2")
+surface_material_override/0 = SubResource("M_slot")
+
+[node name="Slot3" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.285, 0.0)
+mesh = SubResource("Slot_3")
+surface_material_override/0 = SubResource("M_slot")
+
+[node name="Slot4" type="MeshInstance3D" parent="Slots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.285, 0.0)
+mesh = SubResource("Slot_4")
+surface_material_override/0 = SubResource("M_slot")
+
+[node name="Tools" type="Node3D" parent="."]
+
+[node name="HammerHandle" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.3, 0.0)
+mesh = SubResource("Tool_0")
+surface_material_override/0 = SubResource("M_wood")
+
+[node name="HammerHead" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.3, 0.17)
+mesh = SubResource("Tool_1")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="WrenchShaft" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.3, 0.0)
+mesh = SubResource("Tool_2")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="WrenchHead" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.3, 0.17)
+mesh = SubResource("Tool_3")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="ScrewdriverHandle" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.3, -0.08)
+mesh = SubResource("Tool_4")
+surface_material_override/0 = SubResource("M_red")
+
+[node name="ScrewdriverShaft" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.3, 0.08)
+mesh = SubResource("Tool_5")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="PliersA" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.3, -0.02)
+mesh = SubResource("Tool_6")
+surface_material_override/0 = SubResource("M_red")
+
+[node name="PliersB" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.3, -0.02)
+mesh = SubResource("Tool_7")
+surface_material_override/0 = SubResource("M_red")
+
+[node name="PliersJaw" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.3, 0.14)
+mesh = SubResource("Tool_8")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="TorchBody" type="MeshInstance3D" parent="Tools"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.31, 0.0)
+mesh = SubResource("Tool_9")
+surface_material_override/0 = SubResource("M_yellow")
+
+[node name="LidPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.25)
+
+[node name="Lid" type="MeshInstance3D" parent="LidPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.25)
+mesh = SubResource("Box_lid")
+surface_material_override/0 = SubResource("M_body")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("Shape_body")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("2_inter")
+prompt_text = "Open tool chest"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Shape_area")

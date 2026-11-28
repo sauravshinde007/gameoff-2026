@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## ESC while the player is idle (no dialogue / screen / transition) pauses the game.
+## ESC while the player is idle, or in a dialogue (not a screen / transition), pauses the game.
 
 signal restart_requested
 signal title_requested
@@ -8,6 +8,9 @@ signal title_requested
 @onready var resume_button: Button = %ResumeButton
 @onready var restart_button: Button = %RestartButton
 @onready var title_button: Button = %TitleButton
+
+## Whether the player could move when the menu opened (false mid-dialogue).
+var _resume_controls: bool = true
 
 
 func _ready() -> void:
@@ -25,7 +28,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if visible:
 		resume()
-	elif _player_idle():
+	elif _can_pause():
 		_open()
 	else:
 		return
@@ -38,17 +41,22 @@ func resume() -> void:
 	_click()
 	visible = false
 	get_tree().paused = false
-	get_tree().call_group("player", "set_controls_enabled", true)
+	if _resume_controls:
+		get_tree().call_group("player", "set_controls_enabled", true)
 
 
 func _open() -> void:
+	var player: Player = get_tree().get_first_node_in_group("player") as Player
+	_resume_controls = player != null and player.is_controls_enabled()
 	visible = true
 	get_tree().paused = true
 	get_tree().call_group("player", "set_controls_enabled", false)
 	resume_button.grab_focus()
 
 
-func _player_idle() -> bool:
+func _can_pause() -> bool:
+	if DialogueManager.is_active():
+		return true
 	var player: Player = get_tree().get_first_node_in_group("player") as Player
 	return player != null and player.is_controls_enabled()
 

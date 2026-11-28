@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="StoryDayData" format=3 uid="uid://pnljyvkusjmw"]
+
+[ext_resource type="Script" uid="uid://b4m42vndppsdd" path="res://scripts/resources/story_day_data.gd" id="1_day"]
+[ext_resource type="Resource" path="res://data/shift/day1_shift.tres" id="2_shift"]
+[ext_resource type="Resource" path="res://data/sim/day1_tuning.tres" id="3_tune"]
+[ext_resource type="Resource" uid="uid://dnxv2oknik6um" path="res://data/tasks/day1_tasks.tres" id="4_tasks"]
+[ext_resource type="Resource" uid="uid://b4j85c75xfe43" path="res://data/story/day1_events.tres" id="5_ev"]
+[ext_resource type="PackedScene" path="res://scenes/props/story/tool_chest.tscn" id="6_chest"]
+
+[ext_resource type="Resource" path="res://data/story/gray_guest.tres" id="7_gray"]
+[ext_resource type="Resource" path="res://data/story/tom_guest.tres" id="8_tom"]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="9_sg"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/story/noise_spot.tscn" id="n_spot"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/mr_gray.tscn" id="n_gray"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_scare.tres" id="n_scare"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_scare_r0.tres" id="n_sr0"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_scare_r1.tres" id="n_sr1"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_scare_r2.tres" id="n_sr2"]
+[ext_resource type="Resource" path="res://data/dialogue/story/amy_hears_noise.tres" id="n_noise"]
+[ext_resource type="Resource" path="res://data/lighting/sunset.tres" id="n_sunset"]
+[ext_resource type="Resource" path="res://data/story/hale_guest.tres" id="g_hale"]
+[ext_resource type="Resource" path="res://data/story/dunn_guest.tres" id="g_dunn"]
+[ext_resource type="Resource" path="res://data/story/reyes_guest.tres" id="g_reyes"]
+[ext_resource type="Resource" path="res://data/story/price_guest.tres" id="g_price"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_00.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_01.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_02.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_03.tres" id="b3"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_04.tres" id="b4"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_05.tres" id="b5"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_06.tres" id="b6"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_07.tres" id="b7"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_08.tres" id="b8"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_09.tres" id="b9"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_10.tres" id="b10"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_11.tres" id="b11"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+
+[resource]
+script = ExtResource("1_day")
+shift = ExtResource("2_shift")
+tuning = ExtResource("3_tune")
+tasks = ExtResource("4_tasks")
+events = ExtResource("5_ev")
+scripted_guest_enabled = false
+guests_wait_for_event = &"walt_call_d1"
+tool_chest_scene = ExtResource("6_chest")
+hints = {
+"chest": "Walt's tool chest. Look inside, then shut it.",
+"cleaning": "Cleaning takes supplies: cleaning, soap and a towel.",
+"computer": "Assign rooms to reservations on the computer.",
+"door": "Turn the key to unlock. The shift starts when you do.",
+"fuel": "Fuel can. Carry it out to the generator.",
+"generator": "Keep it fuelled, or the power goes.",
+"key_rack": "Take a guest's key here, then hand it over.",
+"note": "Walt's notes. He leaves his orders here.",
+"phone": "When it rings, pick it up. Bookings come by phone.",
+"register": "The register lists every room and reservation.",
+"supplies": "Take what you need. You can only carry a few."
+}
+story_guests = Array[ExtResource("9_sg")]([ExtResource("g_hale"), ExtResource("g_dunn"), ExtResource("7_gray"), ExtResource("g_reyes"), ExtResource("8_tom"), ExtResource("g_price")])
+random_guests_on_idle_only = true
+idle_trigger_minutes = 30
+idle_pull_window = 90
+banter = Array[ExtResource("dd")]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3"), ExtResource("b4"), ExtResource("b5"), ExtResource("b6"), ExtResource("b7"), ExtResource("b8"), ExtResource("b9"), ExtResource("b10"), ExtResource("b11")])
+farewell_lines = PackedStringArray("Nice meeting you. Tell Walt to fix that sign.", "Good luck with the new job.", "Thanks. Quiet night, just what I needed.", "See you next time I pass through.")
+closed_rooms = Array[int]([6])
+supplies_tab_enabled = false
+closing_beat = true
+noise_spot_scene = ExtResource("n_spot")
+scare_guest_scene = ExtResource("n_gray")
+noise_dialogue = ExtResource("n_noise")
+scare_dialogue = ExtResource("n_scare")
+scare_replies = Array[ExtResource("dd")]([ExtResource("n_sr0"), ExtResource("n_sr1"), ExtResource("n_sr2")])
+lighting_preset = ExtResource("n_sunset")
+outro_captions = PackedStringArray("She catches the bus.")
+outro_sub_captions = PackedStringArray("")
+complete_flag = &"day_1_complete"
+end_title = "DAY 1 COMPLETE"

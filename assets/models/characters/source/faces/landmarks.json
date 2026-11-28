@@ -10,5 +10,17 @@
   "player": {
     "eye_left": [515, 510], "eye_right": [725, 510],
     "mouth": [620, 745], "chin": [620, 890], "hairline": [624, 285]
+  },
+  "gray": {
+    "eye_left": [448, 498], "eye_right": [658, 498],
+    "mouth": [558, 728], "chin": [558, 890], "hairline": [555, 262]
+  },
+  "tom": {
+    "eye_left": [455, 468], "eye_right": [660, 460],
+    "mouth": [560, 672], "chin": [560, 850], "hairline": [560, 282]
+  },
+  "sheriff": {
+    "eye_left": [462, 485], "eye_right": [660, 485],
+    "mouth": [562, 700], "chin": [562, 850], "hairline": [560, 262]
   }
 }

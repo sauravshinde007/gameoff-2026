@@ -37,6 +37,7 @@ var _buy_qty: int = 1
 
 func _ready() -> void:
 	visible = false
+	add_to_group(&"computer_screen")
 	panel.theme = _make_theme()
 	rooms_list.item_selected.connect(_on_room_selected)
 	reservations_list.item_selected.connect(_on_reservation_selected)
@@ -63,6 +64,12 @@ func open() -> void:
 	_select_first_pending_if_needed()
 	_refresh()
 	_set_status("Ready.", false)
+
+
+## Story days can hide the purchases tab.
+func set_supplies_enabled(enabled: bool) -> void:
+	var tabs: TabContainer = $Panel/VBox/Tabs
+	tabs.set_tab_hidden(tabs.get_tab_idx_from_control($Panel/VBox/Tabs/Supplies), not enabled)
 
 
 func close() -> void:
@@ -166,6 +173,9 @@ func _on_assign_pressed() -> void:
 	if room == null:
 		_set_status("ERROR: Select a room first (Rooms tab).", true)
 		return
+	if res.requested_room_id > 0 and room.id != res.requested_room_id:
+		_set_status("WARNING: %s asked for Room %02d." % [res.guest_name, res.requested_room_id], true)
+		return
 	match room.status:
 		RoomData.Status.OCCUPIED:
 			_set_status("ERROR: %s is occupied." % room.display_name, true)
@@ -180,8 +190,9 @@ func _on_assign_pressed() -> void:
 			_set_status("ERROR: %s is under maintenance." % room.display_name, true)
 			return
 		RoomData.Status.RESERVED:
-			_set_status("ERROR: %s is reserved." % room.display_name, true)
-			return
+			if RoomManager.get_holder(room.id) != res.guest_name:
+				_set_status("ERROR: %s is held for another guest." % room.display_name, true)
+				return
 	if RoomManager.assign_room(room.id, res.id):
 		_set_status("OK: %s assigned to %s. Issue key." % [res.guest_name, room.display_name], false)
 	else:
@@ -260,6 +271,8 @@ func _refresh_info() -> void:
 		res.id, res.guest_name,
 		_room_text(res, room),
 		_reservation_status_text(res.status)]
+	if res.requested_room_id > 0:
+		info_label.text += "\nRequested: Room %02d" % res.requested_room_id
 	var rec: GuestRecord = GuestManager.find_by_reservation(res.id)
 	if rec != null:
 		info_label.text += "\nSatisfaction: %d (%s)" % [rec.satisfaction,

@@ -13,11 +13,18 @@ built with Godot 4.x and GDScript.
     file map and known gaps.
 -   `docs/GAMEPLAY_SYSTEMS.md` --- detailed mechanics and implementation
     plan for Motel Simulator V1.
+-   `docs/STORY_DRAFT.md` --- the actual story of the game (premise,
+    cast, backstory, four-day script, mechanics rollout, background
+    NPCs, extra mechanics, build order). Source of truth for all story
+    work.
 
 Authority: - GDD is the high-level source of truth. - ENVIRONMENT.md
 governs environment construction details. - GAMEPLAY_SYSTEMS.md governs
-Simulator V1 mechanics and milestone implementation. -
-ENVIRONMENT_STATUS.md describes what has actually been built; inspect
+Simulator V1 mechanics and milestone implementation. - STORY_DRAFT.md
+governs story content (what happens, to whom, on which day, and which
+mechanics are introduced when); it does not override simulator rules
+for economy, rooms, guests or tasks, so raise any such need as a
+conflict. - ENVIRONMENT_STATUS.md describes what has actually been built; inspect
 the project to confirm current state. - If documents or the project
 conflict, stop and explain the conflict instead of silently choosing an
 interpretation.
@@ -49,6 +56,38 @@ environment without simulator tasks, economy, guest events, shift clock
 or story. - N toggles day/night; ESC opens pause menu. - Keep Free Roam
 independent when adding simulator systems.
 
+## 2a. Story layer (approved direction, incremental)
+
+The user has made `docs/STORY_DRAFT.md` the actual story of the game.
+This supersedes the earlier "no story, horror, antagonist, ending"
+exclusions for story work only. The story is a four-day game plus a
+morning ending, a realistic (non-supernatural) horror thriller layered
+over the finished motel simulator.
+
+How to work on the story:
+
+-   Build it incrementally, following the draft's build order
+    (section 14 of the draft). One increment at a time.
+-   The draft may change. If an increment needs a change to the story,
+    propose the change to the user and update `STORY_DRAFT.md` only
+    after they approve it. Never silently diverge from the draft.
+-   After each increment, report what was built, what the draft says
+    next, and wait for approval before starting the next increment.
+-   Open questions in section 13 of the draft are not decided. Ask
+    before implementing anything that depends on one. Content the draft
+    marks "provisional" is provisional.
+-   The story layer sits on top of the simulator. Reuse existing
+    systems (`EventManager`, `TaskManager`, `GuestManager`,
+    `PhoneDispatcher`, `DialogueManager`, `FlickerLight`, `Mirror`,
+    `Door`). No new autoloads unless the draft or the user approves.
+-   Free Roam stays independent of story and simulator systems.
+-   The old MVP Room 13 incident stays retired and must not be
+    restored.
+-   The "Explicitly excluded" list in section 3 below still applies to
+    the simulator (upgrades, employees, loans and so on). Only story,
+    horror, antagonist and ending exclusions are lifted, and only as
+    the draft describes them.
+
 ## 3. Approved next phase: Motel Simulator V1
 
 The approved design direction is: - Balanced first-person motel job
@@ -57,7 +96,8 @@ physical guests and telephone/remote interactions. - Target 3--5 active
 physical guests at a time. - Hybrid economy: income and expenses matter,
 but no bankruptcy game-over. - Hybrid responsibilities: regular duties
 plus generated tasks. - Simple individual guest satisfaction. - No motel
-upgrades in V1. - Simulator remains independent of story and horror.
+upgrades in V1. - Simulator systems stay independent of story logic;
+the story is a separate layer (`docs/STORY_DRAFT.md`, section 2a).
 
 Read `docs/GAMEPLAY_SYSTEMS.md` fully before implementing gameplay
 systems.
@@ -89,9 +129,10 @@ systems.
 -   Vehicle driving.
 -   Detailed cleaning physics.
 -   Complex reputation/review systems.
--   Story, antagonist, criminal AI, horror incidents or survival
-    mechanics.
--   Scoring, grades, endings and win/loss conditions.
+-   Supernatural elements and any story content not in
+    `docs/STORY_DRAFT.md` (the story itself is a separate layer, see
+    section 2a).
+-   Scoring and grades.
 
 Do not add excluded systems unless the user explicitly approves a
 revised scope.
@@ -183,12 +224,14 @@ values, not hard architectural limits. Avoid endless task generation.
 Use simple individual guest satisfaction. Do not introduce overall motel
 reputation, reviews or progression unlocks.
 
-### Story independence
+### Story
 
-Do not create story clues, suspicious guests, scripted scares,
-criminals, ghosts, stalkers, survival mechanics or narrative events. The
-old MVP Room 13 incident was retired and removed on 2026-11-14. It is
-not canon and must not be restored.
+Story content comes only from `docs/STORY_DRAFT.md` (section 2a). Do
+not invent story clues, characters, scares, criminals or narrative
+events that the draft does not contain; propose them first. Do not add
+supernatural elements. Background NPCs have no story role (draft
+section 4a). The old MVP Room 13 incident was retired and removed on
+2026-11-14. It is not canon and must not be restored.
 
 ## 7. Godot conventions
 
@@ -284,12 +327,14 @@ godot --headless --path . --quit-after 120
 
 ## 11. Scope discipline
 
-The current approved milestone is **Milestone 0: Existing Systems
-Audit**, unless the user explicitly approves a later milestone.
+Simulator V1 milestones 0 to 5 are done (see
+`docs/SIMULATOR_STATUS.md`). The current phase is **story
+implementation, one approved increment at a time** (section 2a). Do not
+start an increment until the user approves it.
 
-Do not begin coding Milestone 1 or beyond until: 1. The audit is
-complete. 2. Existing systems and required changes are reported. 3. The
-user approves the implementation plan.
+Before coding each story increment: 1. Read the relevant parts of
+`STORY_DRAFT.md`. 2. Inspect the existing systems it touches. 3. Report
+the files to change and the plan. 4. Get the user's approval.
 
 Do not invent unresolved values such as starting balance, room prices,
 service prices, operating expense amounts, shift duration or exact task

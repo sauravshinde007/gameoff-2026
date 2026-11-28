@@ -50,6 +50,11 @@ func flicker(seconds: float) -> void:
 	_tween.tween_callback(_set_level.bind(1.0))
 
 
+## Current brightness fraction (0 = off, 1 = on); lets props (e.g. sign lettering) follow the flicker.
+func get_level() -> float:
+	return _level
+
+
 ## Scales the energy set in the scene (used by DayNight presets). 1.0 = as authored.
 func set_energy_scale(energy_scale: float) -> void:
 	_base_energy = _authored_energy * energy_scale

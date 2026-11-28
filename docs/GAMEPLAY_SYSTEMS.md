@@ -21,8 +21,11 @@ day-to-day operations at a small roadside motel through guest
 interactions, room management, physical errands, simple finances,
 supplies and shift responsibilities.
 
-The simulator is story-independent. Do not implement horror incidents,
-criminals, antagonists, survival mechanics, narrative clues or endings.
+The simulator systems are story-independent: do not put story logic
+inside them. The story of the game is defined separately in
+`docs/STORY_DRAFT.md` and is added as a layer on top, one approved
+increment at a time. Do not implement story content that is not in that
+draft.
 
 ## 1.1 Locked design decisions
 
@@ -48,7 +51,7 @@ criminals, antagonists, survival mechanics, narrative clues or endings.
 
   Upgrades                            None in V1
 
-  Story/horror                        Independent and excluded
+  Story/horror                        Separate layer, see STORY_DRAFT.md
   -----------------------------------------------------------------------
 
 ## 1.2 Core design rule
@@ -655,9 +658,10 @@ Do not implement: - Motel upgrades. - Employee management. - Loans,
 bankruptcy, taxes, investments or complex accounting. - Advanced guest
 personalities or autonomous schedules. - Elaborate branching dialogue. -
 RPG inventory, crafting or weight simulation. - Vehicle driving. -
-Detailed cleaning physics. - Overall motel reputation/reviews. - Story,
-horror, antagonist, criminal AI, ghosts or survival mechanics. -
-Scoring, grades, endings or win/loss states. - New explorable locations.
+Detailed cleaning physics. - Overall motel reputation/reviews. - Scoring or
+grades. - Supernatural elements. - Story content not in
+`STORY_DRAFT.md` (story, horror and endings themselves are a separate
+layer defined there). - New explorable locations.
 
 ------------------------------------------------------------------------
 
@@ -675,7 +679,8 @@ exact task frequency, shift length or deadlines. Keep these configurable
 and propose defaults for approval.
 
 Preserve the playable project after every change. Keep Free Roam
-independent. Do not implement story or horror content.
+independent. Story and horror content comes only from
+`docs/STORY_DRAFT.md`, built incrementally with the user's approval.
 
 **Build a compact, atmospheric, first-person motel job simulator through
 small, testable milestones.**

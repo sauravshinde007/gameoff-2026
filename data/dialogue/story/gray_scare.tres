@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Easy. I heard it too."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Oh my god. I didn't hear you. I thought... Sorry. My heart's going a mile a minute."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "My fault. I didn't mean to startle you."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Wind in the plywood, probably. Or rats. Walt should get that wall fixed."
+
+[resource]
+script = ExtResource("1_d")
+id = &"gray_d1_scare"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
+choices = PackedStringArray("Yeah. Probably the wind.", "Please don't sneak up on people.", "...Goodnight, Mr. Gray.")

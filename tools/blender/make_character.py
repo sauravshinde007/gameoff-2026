@@ -72,6 +72,54 @@ VARIANTS = {
         "tie": True,
         "head_tilt": 9.0,          # idle head lean (degrees), slightly wrong posture
     },
+    # Story NPCs. Only gender/age/weight/skin/skin_sat/skin_bright are read by the retro build
+    # (make_retro_character.py); the clothes there come from make_psx_character.PSX.
+    # MPFB age: 0.5 = 25 years, 1.0 = 90.
+    "gray": {                      # Mr. Gray, mid-40s
+        "gender": 1.0, "age": 0.65, "weight": 0.5,
+        "skin": "middleage_caucasian_male", "skin_sat": 1.0, "skin_bright": 0.82,
+        "shoe_top": 0.07, "trouser_top": 0.97, "top_top": 1.46,
+        "sleeve_x": 0.43,
+        "inner_strip_x": 0.05,
+        "hair_front_z": 1.675, "hair_back_z": 1.56,
+        "trousers": ("Fabric012.jpg", (0.6, 0.7, 0.91), 5.0),
+        "top": ("Fabric075.jpg", (3.65, 1.53, 0.49), 5.0),
+        "inner": (0.122, 0.12, 0.122),
+        "shoes": ("Leather026.jpg", (4.15, 2.41, 1.38), 4.0),
+        "hair": (0.06, 0.045, 0.035),
+        "tie": False,
+        "head_tilt": 0.0,
+    },
+    "tom": {                       # Tom the trucker, about 28
+        "gender": 1.0, "age": 0.52, "weight": 0.55,
+        "skin": "young_caucasian_male", "skin_sat": 1.05, "skin_bright": 0.8,
+        "shoe_top": 0.07, "trouser_top": 0.97, "top_top": 1.46,
+        "sleeve_x": 0.43,
+        "inner_strip_x": 0.06,
+        "hair_front_z": 1.675, "hair_back_z": 1.56,
+        "trousers": ("Fabric012.jpg", (1.21, 1.52, 1.8), 5.0),
+        "top": ("Fabric075.jpg", (2.56, 0.14, 0.13), 5.0),
+        "inner": (0.552, 0.515, 0.491),
+        "shoes": ("Leather026.jpg", (6.0, 3.32, 1.7), 4.0),
+        "hair": (0.09, 0.06, 0.035),
+        "tie": False,
+        "head_tilt": 0.0,
+    },
+    "sheriff": {                   # Sheriff Clark, mid-30s
+        "gender": 1.0, "age": 0.58, "weight": 0.55,
+        "skin": "young_caucasian_male2", "skin_sat": 1.0, "skin_bright": 0.82,
+        "shoe_top": 0.07, "trouser_top": 0.97, "top_top": 1.46,
+        "sleeve_x": 0.43,
+        "inner_strip_x": 0.0,
+        "hair_front_z": 1.675, "hair_back_z": 1.56,
+        "trousers": ("Fabric012.jpg", (1.21, 1.13, 0.30), 5.0),
+        "top": ("Fabric075.jpg", (5.56, 2.9, 1.07), 5.0),
+        "inner": (0.578, 0.527, 0.491),
+        "shoes": ("Leather026.jpg", (0.79, 0.84, 0.85), 4.0),
+        "hair": (0.04, 0.03, 0.022),
+        "tie": False,
+        "head_tilt": 0.0,
+    },
 }
 
 

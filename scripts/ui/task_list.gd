@@ -2,9 +2,13 @@ class_name TaskList
 extends CanvasLayer
 ## Top-left task list. Standing rules (is_rule) are not shown here; they live in the manager's note.
 ## A completed task turns green, then slides out to the left and the rows below move up.
+## Only `max_visible` tasks are shown at once; the rest wait in a queue (the header shows how many)
+## and move up as tasks are done. Order: urgent, then high-priority, then list order.
 
 const BULLET: String = "• "
 
+## Tasks shown at once (one: the rest wait in the queue, most important first).
+@export var max_visible: int = 1
 @export var row_width: float = 560.0
 @export var font_size: int = 26
 @export var done_color: Color = Color(0.56, 0.83, 0.56)
@@ -21,31 +25,64 @@ const BULLET: String = "• "
 
 ## task id -> row wrapper (a plain Control, so its label can be moved freely inside the list).
 var _rows: Dictionary[StringName, Control] = {}
+var _header_text: String = ""
+var _queued: int = 0
 
 
 func _ready() -> void:
 	# No box: text sits straight on the scene with an outline, objective-HUD style.
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_header_text = header.text
 	TaskManager.tasks_changed.connect(_refresh)
 	_refresh()
 
 
 func _refresh() -> void:
+	if not is_inside_tree():
+		return  # the scene is closing (StoryDirector reloads the default tasks on exit)
 	panel.visible = TaskManager.is_active()
 	for t: TaskData in TaskManager.get_tasks():
 		if t.is_rule:
 			continue
-		if TaskManager.is_completed(t.id) or TaskManager.is_failed(t.id):
-			if _rows.has(t.id):
-				_slide_out(t.id, TaskManager.is_failed(t.id))
-		elif not _rows.has(t.id):
-			_add_row(t)
-	# Tasks removed from the manager (e.g. guest left) lose their row without the done animation.
+		if (TaskManager.is_completed(t.id) or TaskManager.is_failed(t.id)) and _rows.has(t.id):
+			_slide_out(t.id, TaskManager.is_failed(t.id))
+	var shown: Array[TaskData] = _pick_shown()
+	var shown_ids: Dictionary[StringName, bool] = {}
+	for t: TaskData in shown:
+		shown_ids[t.id] = true
+	# Rows no longer picked go back to the queue (or their task was removed): no done animation.
 	for id: StringName in _rows.keys():
-		if TaskManager.get_task(id) == null:
+		if not shown_ids.has(id):
 			_remove_row(_rows[id])
 			_rows.erase(id)
+	for t: TaskData in shown:
+		if not _rows.has(t.id):
+			_add_row(t)
 	_update_header()
+
+
+## Open tasks to show: every urgent one, then high-priority, then the rest in list order,
+## up to max_visible. The others are counted as queued.
+func _pick_shown() -> Array[TaskData]:
+	var urgent: Array[TaskData] = []
+	var high: Array[TaskData] = []
+	var normal: Array[TaskData] = []
+	for t: TaskData in TaskManager.get_tasks():
+		if not TaskManager.is_open(t.id):
+			continue
+		if t.priority == TaskData.Priority.URGENT:
+			urgent.append(t)
+		elif t.high_priority:
+			high.append(t)
+		else:
+			normal.append(t)
+	var out: Array[TaskData] = []
+	for t: TaskData in urgent + high + normal:
+		if out.size() >= max_visible:
+			break
+		out.append(t)
+	_queued = urgent.size() + high.size() + normal.size() - out.size()
+	return out
 
 
 func _add_row(task: TaskData) -> void:
@@ -65,6 +102,8 @@ func _add_row(task: TaskData) -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	wrapper.add_child(label)
 	box.add_child(wrapper)
+	if task.priority == TaskData.Priority.URGENT or task.high_priority:
+		box.move_child(wrapper, 1)  # straight under the header
 	_rows[task.id] = wrapper
 	# Wait a frame so the wrapped text has its real height.
 	await get_tree().process_frame
@@ -105,3 +144,4 @@ func _remove_row(wrapper: Control) -> void:
 ## Header only shows while at least one row (including one that is leaving) is in the list.
 func _update_header() -> void:
 	header.visible = box.get_child_count() > 1
+	header.text = _header_text

@@ -27,6 +27,14 @@ func reset() -> void:
 	balance_changed.emit(_balance)
 
 
+## Carries a saved balance into a new day (Continue). Not a transaction: the ledger only
+## records the current day.
+func restore_balance(amount: int) -> void:
+	_balance = maxi(amount, 0)
+	_start_balance = _balance
+	balance_changed.emit(_balance)
+
+
 func get_balance() -> int:
 	return _balance
 

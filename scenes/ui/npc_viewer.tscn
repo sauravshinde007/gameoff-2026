@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/npcs/guest.tscn" id="2_guest"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/mysterious_guest.tscn" id="3_myst"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_model.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/mr_gray.tscn" id="5_gray"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/tom.tscn" id="6_tom"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/sheriff_clark.tscn" id="7_sheriff"]
 [ext_resource type="PackedScene" path="res://scenes/ui/retro_filter.tscn" id="99_retro"]
 
 [sub_resource type="Environment" id="Env_viewer"]
@@ -23,7 +26,7 @@ roughness = 1.0
 
 [node name="NpcViewer" type="Node3D"]
 script = ExtResource("1_viewer")
-npc_scenes = Array[PackedScene]([ExtResource("2_guest"), ExtResource("3_myst"), ExtResource("4_player")])
+npc_scenes = Array[PackedScene]([ExtResource("2_guest"), ExtResource("3_myst"), ExtResource("4_player"), ExtResource("5_gray"), ExtResource("6_tom"), ExtResource("7_sheriff")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_viewer")

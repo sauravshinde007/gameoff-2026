@@ -4,21 +4,22 @@
 [ext_resource type="Script" uid="uid://q6oaq4j47nth" path="res://scripts/main.gd" id="2_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/environment/motel_property.tscn" id="4_reception"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="5_dialogue"]
+[ext_resource type="PackedScene" uid="uid://c0vkwotbw0gaf" path="res://scenes/ui/dialogue_box.tscn" id="5_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/task_list.tscn" id="6_tasks"]
 [ext_resource type="Script" uid="uid://ccm2pnaa64trl" path="res://scripts/components/flicker_light.gd" id="9_flicker"]
 [ext_resource type="Script" uid="uid://do3l2qikn6xrw" path="res://scripts/environment/day_night.gd" id="10_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/ui/screen_fade.tscn" id="11_fade"]
-[ext_resource type="Resource" path="res://data/lighting/day.tres" id="12_day"]
-[ext_resource type="Resource" path="res://data/lighting/night.tres" id="13_night"]
+[ext_resource type="Resource" uid="uid://birtpir6vv2fo" path="res://data/lighting/day.tres" id="12_day"]
 [ext_resource type="Resource" path="res://data/lighting/sunset.tres" id="13b_sunset"]
-[ext_resource type="Script" path="res://scripts/environment/day_night_cycle.gd" id="13c_cycle"]
+[ext_resource type="Script" uid="uid://ct0fumpvmblsa" path="res://scripts/environment/day_night_cycle.gd" id="13c_cycle"]
 [ext_resource type="Script" uid="uid://dqqicvbmm4cv2" path="res://scripts/resources/lighting_preset.gd" id="13d_preset"]
+[ext_resource type="Resource" uid="uid://hytryel88ly0" path="res://data/lighting/night.tres" id="13_night"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_screen.tscn" id="14_end"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="15_pause"]
-[ext_resource type="Script" path="res://scripts/debug/perf_overlay.gd" id="98_perf"]
-[ext_resource type="Script" path="res://scripts/components/csg_baker.gd" id="97_baker"]
-[ext_resource type="Script" path="res://scripts/components/foliage_batcher.gd" id="96_foliage"]
+[ext_resource type="Script" uid="uid://cdtdo7qu3hdq3" path="res://scripts/components/foliage_batcher.gd" id="96_foliage"]
+[ext_resource type="Script" uid="uid://c3l0et1p557x1" path="res://scripts/components/csg_baker.gd" id="97_baker"]
+[ext_resource type="Script" path="res://scripts/sim/nav_baker.gd" id="98_nav"]
+[ext_resource type="Script" uid="uid://dwaf50ragbaqc" path="res://scripts/debug/perf_overlay.gd" id="98_perf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/retro_filter.tscn" id="99_retro"]
 [ext_resource type="Script" uid="uid://cgxirj46okk6q" path="res://scripts/sim/guest_spawner.gd" id="100_spawner"]
 [ext_resource type="Script" uid="uid://b481x7aq6ubbm" path="res://scripts/sim/phone_dispatcher.gd" id="101_phone"]
@@ -27,6 +28,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sim/generator_point.tscn" id="104_gen"]
 [ext_resource type="Script" uid="uid://lou78x7vdqa7" path="res://scripts/sim/maintenance_system.gd" id="105_maint"]
 [ext_resource type="Script" uid="uid://c5ng55mdw8k4o" path="res://scripts/sim/shift_director.gd" id="106_dir"]
+[ext_resource type="Script" uid="uid://1gvcvtmml5jl" path="res://scripts/story/story_director.gd" id="107_story"]
+[ext_resource type="Script" path="res://scripts/sim/room_window_sync.gd" id="109_windows"]
+[ext_resource type="Resource" path="res://data/story/day_1.tres" id="108_day1"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Mat_sky"]
 filter = false
@@ -58,6 +62,10 @@ size = Vector3(7.6, 2, 1.2)
 [node name="Main" type="Node3D" unique_id=1266530711]
 script = ExtResource("2_main")
 
+[node name="StoryDirector" type="Node" parent="." unique_id=1542047425]
+script = ExtResource("107_story")
+day = ExtResource("108_day1")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=501313113]
 environment = SubResource("Environment_main")
 
@@ -71,14 +79,14 @@ hum_sfx = &"fluorescent_hum"
 [node name="Player" parent="." unique_id=144925829 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7.8)
 
-[node name="GateExit" type="Area3D" parent="."]
+[node name="GateExit" type="Area3D" parent="." unique_id=1596057131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1, 9.4)
 collision_layer = 0
 collision_mask = 2
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GateExit"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GateExit" unique_id=1008532836]
 shape = SubResource("Box_gate_exit")
 
 [node name="HUD" parent="." unique_id=1481366506 instance=ExtResource("3_hud")]
@@ -101,7 +109,7 @@ script = ExtResource("10_daynight")
 day_preset = ExtResource("12_day")
 night_preset = ExtResource("13_night")
 
-[node name="DayNightCycle" type="Node" parent="."]
+[node name="DayNightCycle" type="Node" parent="." unique_id=128874835]
 script = ExtResource("13c_cycle")
 keyframe_presets = Array[ExtResource("13d_preset")]([ExtResource("13_night"), ExtResource("13b_sunset"), ExtResource("12_day"), ExtResource("12_day"), ExtResource("13b_sunset"), ExtResource("13_night")])
 
@@ -120,7 +128,7 @@ script = ExtResource("101_phone")
 [node name="SupplyPoints" type="Node3D" parent="Simulator" unique_id=391328242]
 
 [node name="Towels" parent="Simulator/SupplyPoints" unique_id=779058193 instance=ExtResource("102_supply")]
-transform = Transform3D(1, 0, 0, 0, 0.83876306, 0.5444966, 0, -0.5444966, 0.83876306, 0.35, 0.8974803, 3.3645437)
+transform = Transform3D(1, 0, 0, 0, 0.83876306, 0.5444966, 0, -0.5444966, 0.83876306, 0.35, 0.8974803, 3.4963899)
 item_id = &"towels"
 point_size = Vector3(1.4, 1.7, 0.5)
 
@@ -170,14 +178,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 4.4)
 [node name="MaintenanceSystem" type="Node" parent="Simulator" unique_id=1187650104]
 script = ExtResource("105_maint")
 
+[node name="RoomWindowSync" type="Node" parent="Simulator"]
+script = ExtResource("109_windows")
+
 [node name="ShiftDirector" type="Node" parent="Simulator" unique_id=706586031]
 script = ExtResource("106_dir")
 
-[node name="PerfOverlay" type="CanvasLayer" parent="."]
+[node name="PerfOverlay" type="CanvasLayer" parent="." unique_id=1674796648]
 script = ExtResource("98_perf")
 
-[node name="CsgBaker" type="Node" parent="."]
+[node name="CsgBaker" type="Node" parent="." unique_id=474352421]
 script = ExtResource("97_baker")
 
-[node name="FoliageBatcher" type="Node" parent="."]
+[node name="NavBaker" type="NavigationRegion3D" parent="."]
+script = ExtResource("98_nav")
+
+[node name="FoliageBatcher" type="Node" parent="." unique_id=1409307290]
 script = ExtResource("96_foliage")

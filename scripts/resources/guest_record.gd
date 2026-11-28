@@ -16,3 +16,7 @@ enum State { ARRIVING, AT_DESK, STAYING, CHECKING_OUT, GONE }
 @export var request_ids: Array[String] = []
 ## Absolute shift minute of check-in.
 @export var checkin_minute: int = 0
+## Story guests: never picked to check out by the generator.
+@export var persistent: bool = false
+## Minutes this guest stays before they come to check out. 0 = SimTuning.min_stay_minutes.
+@export var stay_minutes: int = 0

@@ -65,8 +65,36 @@ PSX = {
         "top": ("Fabric075.jpg", (0.22, 0.22, 0.24), 5.0),
         "inner": (0.78, 0.78, 0.76),
     },
+    # Story NPCs (docs/STORY_DRAFT.md). Colours matched to the clothes in faces/<name>_front.png.
+    "gray": {                         # Mr. Gray: tan canvas work jacket open over a grey work shirt
+        "hair_asset": "short02",
+        "sleeve_x": 0.73,
+        "inner_strip_x": 0.05,
+        "tie": False,
+        "trousers": ("Fabric012.jpg", (0.6, 0.7, 0.91), 5.0),      # dark navy trousers
+        "top": ("Fabric075.jpg", (3.65, 1.53, 0.49), 5.0),          # tan canvas jacket
+        "inner": (0.122, 0.12, 0.122),                              # grey shirt
+    },
+    "tom": {                          # Tom: open red flannel over a white t-shirt, jeans
+        "hair_asset": "short02",
+        "sleeve_x": 0.73,
+        "inner_strip_x": 0.06,
+        "tie": False,
+        "trousers": ("Fabric012.jpg", (1.21, 1.52, 1.8), 5.0),     # blue jeans
+        "top": ("Fabric075.jpg", (2.56, 0.14, 0.13), 5.0),          # red flannel
+        "inner": (0.552, 0.515, 0.491),                             # white tee
+    },
+    "sheriff": {                      # Sheriff Clark: short-sleeved khaki-tan uniform, duty belt
+        "hair_asset": "short02",
+        "sleeve_x": 0.4,
+        "inner_strip_x": 0.0,
+        "tie": False,
+        "trousers": ("Fabric012.jpg", (1.21, 1.13, 0.30), 5.0),    # dark olive uniform trousers
+        "top": ("Fabric075.jpg", (5.56, 2.9, 1.07), 5.0),           # khaki-tan uniform shirt
+        "inner": (0.578, 0.527, 0.491),
+    },
 }
-SHOES = ("Leather026.jpg", (1.0, 1.0, 1.0), 4.0)
+SHOES =("Leather026.jpg", (1.0, 1.0, 1.0), 4.0)
 
 # Mannequin rest pose (T-pose, metres, faces -Y), measured from its mesh.
 SHOE_TOP = 0.11
@@ -707,7 +735,11 @@ def bake_face_photo(mesh, base, eyes, head_img, skin: tuple, photo: str, lm: dic
     and hands all share one tone and the face blends into the model."""
     img = bpy.data.images.load(photo, check_existing=True)
     w, h = img.size
-    pt = lambda k: (lm[k][0] / w, 1.0 - lm[k][1] / h)       # pixels (top-left) -> uv (bottom-left)
+    # Photo plane in square-pixel units of the width (u 0..1, v 0..h/w, origin bottom-left), so
+    # the similarity transform keeps proportions for non-square photos. Divided by `asp` only
+    # when sampling the texture.
+    asp = h / w
+    pt = lambda k: (lm[k][0] / w, (h - lm[k][1]) / w)       # pixels (top-left) -> photo plane
     mp = _mesh_face_points(base, eyes)
 
     # Similarity transform mesh (x, z) -> photo (u, v) from the two eyes (complex-number form).
@@ -764,7 +796,7 @@ def bake_face_photo(mesh, base, eyes, head_img, skin: tuple, photo: str, lm: dic
     v = m("ADD", m("ADD", m("MULTIPLY", x, a.imag), m("MULTIPLY", zk, a.real)), b.imag)
     uvv = N.new("ShaderNodeCombineXYZ")
     N.link(u, uvv.inputs[0])
-    N.link(v, uvv.inputs[1])
+    N.link(m("DIVIDE", v, asp), uvv.inputs[1])
     tp = N.new("ShaderNodeTexImage", image=img, extension="EXTEND")
     N.link(uvv.outputs[0], tp.inputs[0])
     # Facing the camera: rest-pose normal . -Y

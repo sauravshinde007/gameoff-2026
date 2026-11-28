@@ -3,6 +3,8 @@ extends RayCast3D
 ## Child of the player camera. Looks for an Interactable and calls interact() on E.
 
 signal focus_changed(prompt: String)
+## The Interactable now looked at (null = none). Story hints use it.
+signal target_changed(target: Interactable)
 
 var _focused: Interactable = null
 
@@ -23,6 +25,7 @@ func _physics_process(_delta: float) -> void:
 			_focused.prompt_changed.connect(_on_prompt_changed)
 			_focused.set_highlighted(true)
 		focus_changed.emit(target.get_prompt() if target != null else "")
+		target_changed.emit(target)
 
 
 func _on_prompt_changed() -> void:
@@ -45,3 +48,4 @@ func set_active(active: bool) -> void:
 			_focused.set_highlighted(false)
 		_focused = null
 		focus_changed.emit("")
+		target_changed.emit(null)

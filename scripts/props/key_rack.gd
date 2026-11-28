@@ -27,6 +27,8 @@ func _key_on_hook(room_id: int) -> bool:
 	if RoomManager.issued_key_room_id == room_id:
 		return false
 	var room: RoomData = RoomManager.get_room(room_id)
+	if room != null and room.status == RoomData.Status.OUT_OF_ORDER:
+		return false
 	return not (room != null and room.status == RoomData.Status.OCCUPIED and room.key_issued)
 
 
@@ -35,17 +37,22 @@ func _refresh() -> void:
 		var on_hook: bool = _key_on_hook(i + 1)
 		(hooks[i].get_node("Key") as Node3D).visible = on_hook
 		var inter: Interactable = hooks[i].get_node("Interactable")
-		inter.enabled = on_hook
-		inter.prompt_text = "Take key (Room %02d)" % (i + 1)
+		var held: bool = RoomManager.issued_key_room_id == i + 1
+		inter.enabled = on_hook or held
+		inter.prompt_text = "Put key back (Room %02d)" % (i + 1) if held else "Take key (Room %02d)" % (i + 1)
 
 
 func _on_hook_interacted(_by: Node, room_id: int) -> void:
 	var msg: String
-	if RoomManager.take_key(room_id):
+	if RoomManager.issued_key_room_id == room_id:
+		RoomManager.return_key()
+		AudioManager.play_sfx(&"key_pickup", global_position)
+		msg = "Put the key to Room %02d back." % room_id
+	elif RoomManager.take_key(room_id):
 		AudioManager.play_sfx(&"key_pickup", global_position)
 		msg = "Took the key to Room %02d." % room_id
 	elif RoomManager.issued_key_room_id != 0:
-		msg = "Already holding a key."
+		msg = "Already holding a key. Put it back on its hook first."
 	else:
 		msg = "Room %02d has no guest waiting for a key." % room_id
 	get_tree().call_group("hud", "show_message", msg)

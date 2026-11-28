@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_ask.tres" id="r0"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_remind_room.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_remind_key.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_handover.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_checkout.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_reply_a.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_dunn_reply_b.tres" id="r6"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"dunn"
+display_name = "Mrs. Dunn"
+arrival_minute = 570
+requested_room = 1
+held_room = 1
+stay_minutes = 360
+tint = Color(1, 0.9, 0.85, 1)
+persistent = true
+choice_satisfaction = PackedInt32Array(3, 3)
+dialogue_ask = ExtResource("r0")
+dialogue_remind_room = ExtResource("r1")
+dialogue_remind_key = ExtResource("r2")
+dialogue_handover = ExtResource("r3")
+dialogue_checkout = ExtResource("r4")
+choice_replies = Array[ExtResource("dd")]([ExtResource("r5"), ExtResource("r6")])

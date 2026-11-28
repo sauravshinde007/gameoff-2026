@@ -31,6 +31,19 @@ func is_controls_enabled() -> bool:
 	return _controls_enabled
 
 
+## Smoothly turns the body and head to face a world point over `seconds` (scripted beats).
+func look_at_target(point: Vector3, seconds: float = 0.25) -> void:
+	var offset: Vector3 = point - head.global_position
+	var flat: float = Vector2(offset.x, offset.z).length()
+	if flat < 0.05:
+		return
+	var yaw: float = rotation.y + wrapf(atan2(-offset.x, -offset.z) - rotation.y, -PI, PI)
+	var pitch: float = clampf(atan2(offset.y, flat), -deg_to_rad(max_pitch_degrees), deg_to_rad(max_pitch_degrees))
+	var tween: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "rotation:y", yaw, seconds)
+	tween.tween_property(head, "rotation:x", pitch, seconds)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _controls_enabled:
 		return

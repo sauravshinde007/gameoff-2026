@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="1_int"]
+
+[sub_resource type="BoxShape3D" id="Box_spot"]
+size = Vector3(1.2, 2.0, 0.9)
+
+[node name="NoiseSpot" type="Node3D"]
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.0, 0.7)
+script = ExtResource("1_int")
+prompt_text = "Check noise"
+enabled = false
+highlight_enabled = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("Box_spot")

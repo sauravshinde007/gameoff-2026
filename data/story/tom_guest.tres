@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="R0"]
+[ext_resource type="Resource" path="res://data/dialogue/story/tom_reply_deflect.tres" id="R1"]
+[ext_resource type="Resource" path="res://data/dialogue/story/tom_reply_firm.tres" id="R2"]
+[ext_resource type="Resource" path="res://data/dialogue/story/tom_reply_boss.tres" id="R3"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/tom.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://data/dialogue/story/tom_ask.tres" id="3_dialogue_ask"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"tom"
+held_room = 4
+display_name = "Tom"
+model_scene = ExtResource("2_model")
+arrival_minute = 900
+requested_room = 0
+dialogue_ask = ExtResource("3_dialogue_ask")
+persistent = true
+choice_flags = PackedStringArray("tom_d1_deflect", "tom_d1_firm", "tom_d1_boss")
+choice_satisfaction = PackedInt32Array(0, -10, -15)
+choice_replies = Array[ExtResource("R0")]([ExtResource("R1"), ExtResource("R2"), ExtResource("R3")])

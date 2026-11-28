@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/components/flicker_light.gd" id="flicker"]
+[ext_resource type="Script" path="res://scripts/props/motel_sign.gd" id="sign_script"]
 
 [sub_resource type="StandardMaterial3D" id="p_pole"]
 albedo_color = Color(0.2, 0.2, 0.22, 1)
@@ -9,6 +10,7 @@ albedo_color = Color(0.2, 0.2, 0.22, 1)
 albedo_color = Color(0.08, 0.08, 0.1, 1)
 
 [node name="MotelSign" type="Node3D"]
+script = ExtResource("sign_script")
 
 [node name="Pole" type="CSGBox3D" parent="."]
 position = Vector3(0, 2.2, 0)
@@ -23,33 +25,18 @@ use_collision = true
 material = SubResource("p_board")
 
 [node name="FrontMotel" type="Label3D" parent="."]
-position = Vector3(0, 5.25, 0.16)
-pixel_size = 0.008
-text = "MOTEL"
-font_size = 128
+position = Vector3(0, 5.0, 0.16)
+pixel_size = 0.0042
+text = "SUNDOWNER\nMOTEL"
+font_size = 112
 modulate = Color(1, 0.55, 0.15, 1)
-
-[node name="FrontVacancy" type="Label3D" parent="."]
-position = Vector3(0, 4.55, 0.16)
-pixel_size = 0.005
-text = "VACANCY"
-font_size = 96
-modulate = Color(0.9, 0.2, 0.15, 1)
 
 [node name="BackMotel" type="Label3D" parent="."]
-position = Vector3(0, 5.25, -0.16)
-pixel_size = 0.008
-text = "MOTEL"
-font_size = 128
+position = Vector3(0, 5.0, -0.16)
+pixel_size = 0.0042
+text = "SUNDOWNER\nMOTEL"
+font_size = 112
 modulate = Color(1, 0.55, 0.15, 1)
-rotation = Vector3(0, 3.14159, 0)
-
-[node name="BackVacancy" type="Label3D" parent="."]
-position = Vector3(0, 4.55, -0.16)
-pixel_size = 0.005
-text = "VACANCY"
-font_size = 96
-modulate = Color(0.9, 0.2, 0.15, 1)
 rotation = Vector3(0, 3.14159, 0)
 
 [node name="SignLight" type="OmniLight3D" parent="."]

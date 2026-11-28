@@ -5,9 +5,10 @@ const MAIN_SCENE: String = "res://scenes/main.tscn"
 const FREE_ROAM_SCENE: String = "res://scenes/free_roam.tscn"
 const NPC_VIEWER_SCENE: String = "res://scenes/ui/npc_viewer.tscn"
 
-@export var ambience: StringName = &"day_ambience"
+@export var ambience: StringName = &"night_ambience"
 @export var fade_seconds: float = 1.2
 
+@onready var continue_button: Button = %ContinueButton
 @onready var start_button: Button = %StartButton
 @onready var free_roam_button: Button = %FreeRoamButton
 @onready var quit_button: Button = %QuitButton
@@ -22,18 +23,45 @@ func _ready() -> void:
 	%TitleLabel.add_theme_font_override("font", preload("res://assets/fonts/screen_font.tres"))
 	%SubtitleLabel.add_theme_font_override("font", preload("res://assets/fonts/subtitle_font.tres"))
 	start_button.pressed.connect(_on_start_pressed)
+	continue_button.pressed.connect(_on_continue_pressed)
 	free_roam_button.pressed.connect(_on_free_roam_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	# Dev tool: only in editor/debug builds, never in the exported game.
 	npc_viewer_button.visible = OS.is_debug_build()
 	npc_viewer_button.pressed.connect(_on_npc_viewer_pressed)
 	AudioManager.set_ambience(ambience)
-	start_button.grab_focus()
+	# Sign flickers more often on the title screen so it reads as a hook.
+	for light: Node in get_tree().get_nodes_in_group(&"exterior_lights"):
+		if light is FlickerLight and (light as FlickerLight).auto_flicker:
+			(light as FlickerLight).auto_min_gap = 1.0
+			(light as FlickerLight).auto_max_gap = 4.0
+	var focus: Button = start_button
+	var save: Dictionary = SaveGame.load_save()
+	continue_button.visible = not save.is_empty()
+	if not save.is_empty():
+		var next_day: int = save["next_day"]
+		if SaveGame.DAYS.has(next_day):
+			continue_button.text = "Continue: Day %d" % next_day
+			focus = continue_button
+		else:
+			continue_button.text = "Continue: Day %d (coming)" % next_day
+			continue_button.disabled = true
+	focus.grab_focus()
 	fade.modulate.a = 1.0
 	create_tween().tween_property(fade, "modulate:a", 0.0, fade_seconds)
 
 
 func _on_start_pressed() -> void:
+	SaveGame.requested_day = 0
+	_fade_to(MAIN_SCENE)
+
+
+## Continue: the saved next day, fresh at the gate, with the saved money and story flags.
+func _on_continue_pressed() -> void:
+	var save: Dictionary = SaveGame.load_save()
+	if save.is_empty() or not SaveGame.DAYS.has(save["next_day"]):
+		return
+	SaveGame.requested_day = save["next_day"]
 	_fade_to(MAIN_SCENE)
 
 
