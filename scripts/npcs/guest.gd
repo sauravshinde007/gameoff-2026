@@ -27,6 +27,9 @@ enum Mode { CHECK_IN, CHECK_OUT }
 ## ...and closes again once they are further than this on the other side.
 @export var door_close_distance: float = 2.4
 @export var walk_speed: float = 2.8
+## Seconds between footsteps while walking. The player's is 2.2 m stride / 4.5 m/s = 0.49 s, so
+## guests sound like the player whatever their walk_speed is.
+@export var footstep_interval: float = 0.49
 ## How fast the guest turns to face where they are walking (higher = snappier).
 @export var walk_turn_speed: float = 10.0
 ## Direction a guest faces while waiting at the desk: toward the counter and the window behind it.
@@ -67,6 +70,7 @@ var _door_state: Dictionary[Node3D, int] = {}
 
 
 func _ready() -> void:
+	add_to_group(&"guests")  # doors stay open while a guest is standing in them
 	set_process(false)
 	interactable.enabled = false
 	interactable.interacted.connect(_on_interacted)
@@ -297,6 +301,9 @@ func _walk(points: PackedVector3Array, doors: Array[Node3D], on_done: Callable) 
 		_door_state[d] = 0
 	if model != null:
 		model.play(&"walk")
+	var steps: Footsteps = get_node_or_null(^"Footsteps") as Footsteps
+	if steps != null:
+		steps.stride = walk_speed * footstep_interval
 	_kill_turn()
 	_walking = true
 	_last_pos = global_position

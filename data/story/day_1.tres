@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_10.tres" id="b10"]
 [ext_resource type="Resource" path="res://data/dialogue/story/day1_banter_11.tres" id="b11"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+[ext_resource type="Resource" path="res://data/story/day1_bus_ride.tres" id="ride"]
 
 [resource]
 script = ExtResource("1_day")
@@ -79,3 +80,4 @@ outro_captions = PackedStringArray("She catches the bus.")
 outro_sub_captions = PackedStringArray("")
 complete_flag = &"day_1_complete"
 end_title = "DAY 1 COMPLETE"
+intro_ride = ExtResource("ride")

@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/bus_ride.gd" id="1_ride"]
+[ext_resource type="Resource" path="res://data/story/day1_bus_ride.tres" id="2_data"]
+[ext_resource type="Script" path="res://scripts/story/bus_interior.gd" id="3_bus"]
+[ext_resource type="Script" path="res://scripts/story/bus_scenery.gd" id="4_scenery"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/player_fp.glb" id="5_body"]
+[ext_resource type="Script" path="res://scripts/components/retro_model.gd" id="6_retro"]
+[ext_resource type="Script" path="res://scripts/environment/day_night.gd" id="7_daynight"]
+[ext_resource type="Resource" path="res://data/lighting/day.tres" id="8_day"]
+[ext_resource type="Resource" path="res://data/lighting/night.tres" id="9_night"]
+[ext_resource type="PackedScene" path="res://scenes/ui/retro_filter.tscn" id="10_retro"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screen_fade.tscn" id="11_fade"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree01.tscn" id="f_tree01"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree04.tscn" id="f_tree04"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree05.tscn" id="f_tree05"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree07.tscn" id="f_tree07"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree08.tscn" id="f_tree08"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree09.tscn" id="f_tree09"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree10.tscn" id="f_tree10"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree12.tscn" id="f_tree12"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree15.tscn" id="f_tree15"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree18.tscn" id="f_tree18"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree19.tscn" id="f_tree19"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree23.tscn" id="f_tree23"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree25.tscn" id="f_tree25"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree26.tscn" id="f_tree26"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/tree31.tscn" id="f_tree31"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/bush02.tscn" id="f_bush02"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/bush04.tscn" id="f_bush04"]
+[ext_resource type="PackedScene" path="res://scenes/environment/trees/bush06.tscn" id="f_bush06"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="12_dialogue"]
+[ext_resource type="Resource" path="res://data/lighting/bus_dawn.tres" id="13_dawn"]
+
+[sub_resource type="PanoramaSkyMaterial" id="Mat_sky"]
+filter = false
+
+[sub_resource type="Sky" id="Sky_bus"]
+sky_material = SubResource("Mat_sky")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Environment_bus"]
+background_mode = 2
+background_color = Color(0.62, 0.76, 0.9, 1)
+sky = SubResource("Sky_bus")
+sky_rotation = Vector3(0, 3.14159, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.68, 0.8, 1)
+reflected_light_source = 1
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+fog_enabled = true
+fog_light_color = Color(0.86, 0.88, 0.9, 1)
+fog_density = 0.03
+adjustment_enabled = true
+
+[sub_resource type="StyleBoxFlat" id="Style_keycap"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="BusRide" type="Node3D"]
+script = ExtResource("1_ride")
+default_ride = ExtResource("2_data")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bus")
+
+[node name="Sun" type="DirectionalLight3D" parent="." groups=["sun"]]
+transform = Transform3D(0, -0.2588190, 0.9659258, 0, 0.9659258, 0.2588190, -1, 0, 0, 0, 10, 0)
+light_energy = 0.3
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="InteriorFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.1, -0.6)
+light_color = Color(0.7, 0.8, 0.85, 1)
+light_energy = 0.6
+omni_range = 5.0
+
+[node name="Bus" type="Node3D" parent="."]
+script = ExtResource("3_bus")
+wall_color = Color(0.36, 0.37, 0.37, 1)
+floor_color = Color(0.1, 0.1, 0.11, 1)
+ceiling_color = Color(0.42, 0.43, 0.42, 1)
+seat_color = Color(0.09, 0.11, 0.24, 1)
+seat_shell_color = Color(0.32, 0.33, 0.34, 1)
+glass_color = Color(0.6, 0.68, 0.68, 0.14)
+far_glass_color = Color(0.25, 0.3, 0.3, 0.7)
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("4_scenery")
+tree_scenes = Array[PackedScene]([ExtResource("f_tree01"), ExtResource("f_tree04"), ExtResource("f_tree05"), ExtResource("f_tree07"), ExtResource("f_tree08"), ExtResource("f_tree09"), ExtResource("f_tree10"), ExtResource("f_tree12"), ExtResource("f_tree15"), ExtResource("f_tree18"), ExtResource("f_tree19"), ExtResource("f_tree23"), ExtResource("f_tree25"), ExtResource("f_tree26"), ExtResource("f_tree31"), ExtResource("f_bush02"), ExtResource("f_bush04"), ExtResource("f_bush06")])
+
+[node name="Body" parent="." instance=ExtResource("5_body")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.35, 0, 0.1)
+script = ExtResource("6_retro")
+autoplay_anim = &"sit"
+cast_shadows = false
+anim_cull_distance = 0.0
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.18, 0.1)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 65.0
+near = 0.03
+far = 200.0
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("7_daynight")
+day_preset = ExtResource("13_dawn")
+night_preset = ExtResource("9_night")
+
+[node name="RetroFilter" parent="." instance=ExtResource("10_retro")]
+
+[node name="Subtitles" type="CanvasLayer" parent="."]
+layer = 40
+
+[node name="SkipHint" type="HBoxContainer" parent="Subtitles"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -80.0
+offset_right = -40.0
+offset_bottom = -36.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="ActionLabel" type="Label" parent="Subtitles/SkipHint"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Hold to skip"
+vertical_alignment = 1
+
+[node name="KeyCap" type="PanelContainer" parent="Subtitles/SkipHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_keycap")
+
+[node name="KeyLabel" type="Label" parent="Subtitles/SkipHint/KeyCap"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SPACE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DialogueBox" parent="." instance=ExtResource("12_dialogue")]
+
+[node name="ScreenFade" parent="." instance=ExtResource("11_fade")]

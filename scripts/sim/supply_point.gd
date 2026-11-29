@@ -37,7 +37,7 @@ func _find_generator() -> void:
 
 
 func _powered() -> bool:
-	return not requires_power or _generator == null or not _generator.is_critical()
+	return not requires_power or _generator == null or _generator.has_power()
 
 
 func _on_inventory_changed(id: StringName) -> void:

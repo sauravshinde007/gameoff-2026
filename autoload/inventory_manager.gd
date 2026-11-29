@@ -26,6 +26,14 @@ func reset() -> void:
 	carry_changed.emit()
 
 
+## Story day start: set a tracked item's stock directly (never below 0). No money changes hands.
+func set_stock(id: StringName, qty: int) -> void:
+	if not _stock.has(id):
+		return
+	_stock[id] = maxi(qty, 0)
+	stock_changed.emit(id)
+
+
 func get_items() -> Array[SupplyItem]:
 	return catalog.items
 

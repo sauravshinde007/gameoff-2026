@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Alright."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Do me a favour anyway. Lock up at night. Don't open the door to strangers."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "And don't go looking into anything on your own."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Here's my card. My direct number's on the back. Day or night. I mean it."
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "I'll pin a flyer on your board on the way out. The photo's old, but take a look."
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I will. Thank you, sheriff."
+
+[resource]
+script = ExtResource("1_d")
+id = &"sheriff_d2_reply_0"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5")])

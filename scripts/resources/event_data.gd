@@ -12,3 +12,5 @@ extends Resource
 @export var wait_for_idle: bool = true
 ## If set, the telephone rings with this call when the event fires.
 @export var phone_call: DialogueData
+## Name shown on the phone's display while it rings and during the call (e.g. WALT).
+@export var caller_label: String = ""

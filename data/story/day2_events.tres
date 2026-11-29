@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EventDatabase" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/event_database.gd" id="1_db"]
+[ext_resource type="Script" path="res://scripts/resources/event_data.gd" id="2_ev"]
+[ext_resource type="Resource" path="res://data/dialogue/story/lee_booking_call.tres" id="3_lee"]
+
+[sub_resource type="Resource" id="E_lee"]
+script = ExtResource("2_ev")
+id = &"lee_booking"
+trigger_minute = 540
+phone_call = ExtResource("3_lee")
+
+[resource]
+script = ExtResource("1_db")
+events = Array[ExtResource("2_ev")]([SubResource("E_lee")])

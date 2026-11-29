@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "{guest}"
+text = "Quiet place. I like that."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Quiet we've got."
+
+[resource]
+script = ExtResource("1_d")
+id = &"day2_banter_11"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1")])

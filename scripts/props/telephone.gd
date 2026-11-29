@@ -31,6 +31,12 @@ var _ring_id: int = 0
 var _ring_player: Node = null
 var _loop_handle: Node = null
 var _wakeup: ServiceRequest = null
+## Story: a call the player can place from an idle phone (e.g. "Call Walt"). Null = none.
+var _outgoing: DialogueData = null
+var _outgoing_prompt: String = ""
+var _outgoing_label: String = ""
+## Caller name on the phone's little display while ringing / in a call.
+var _display: Label3D
 
 
 func _ready() -> void:
@@ -39,16 +45,18 @@ func _ready() -> void:
 	DialogueManager.dialogue_finished.connect(_on_dialogue_finished)
 	GuestManager.requests_changed.connect(_update_interactable)
 	_set_blink(false)
+	_make_display()
 	_update_interactable()
 	if debug_ring_delay > 0.0 and debug_call != null:
 		await get_tree().create_timer(debug_ring_delay).timeout
 		ring(debug_call)
 
 
-func ring(call: DialogueData) -> void:
+func ring(call: DialogueData, caller_label: String = "") -> void:
 	if state != State.IDLE or call == null:
 		return
 	_call = call
+	_show_caller(caller_label)
 	state = State.RINGING
 	_update_interactable()
 	_start_blink()
@@ -66,6 +74,7 @@ func stop_ringing() -> void:
 	if is_instance_valid(_ring_player):
 		_ring_player.queue_free()
 	_stop_blink()
+	_show_caller("")
 	_update_interactable()
 	call_missed.emit(id)
 
@@ -83,7 +92,10 @@ func _ring_sound_loop() -> void:
 
 func _on_interacted(_by: Node) -> void:
 	if state == State.IDLE:
-		_place_wakeup_call()
+		if GuestManager.get_due_wakeup() != null:
+			_place_wakeup_call()
+		elif _outgoing != null:
+			_place_outgoing_call()
 		return
 	if state != State.RINGING:
 		return
@@ -119,6 +131,52 @@ func _place_wakeup_call() -> void:
 	DialogueManager.start(data)
 
 
+## Story: offer an outgoing call on the idle phone. `prompt` is the interaction text.
+func set_outgoing_call(call: DialogueData, prompt: String, caller_label: String = "") -> void:
+	_outgoing = call
+	_outgoing_prompt = prompt
+	_outgoing_label = caller_label
+	_update_interactable()
+
+
+func clear_outgoing_call() -> void:
+	_outgoing = null
+	_update_interactable()
+
+
+func _place_outgoing_call() -> void:
+	_call = _outgoing
+	_outgoing = null
+	state = State.IN_CALL
+	_show_caller(_outgoing_label)
+	_update_interactable()
+	AudioManager.play_sfx(&"phone_ring", global_position)
+	if _call.loop_sfx != &"":
+		_loop_handle = AudioManager.play_loop(_call.loop_sfx, self)
+	DialogueManager.start(_call)
+
+
+func _make_display() -> void:
+	_display = Label3D.new()
+	_display.name = "CallerDisplay"
+	_display.position = Vector3(0.0, 0.22, 0.0)
+	_display.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_display.pixel_size = 0.0018
+	_display.font_size = 32
+	_display.modulate = Color(1.0, 0.75, 0.3)
+	_display.outline_size = 6
+	_display.no_depth_test = false
+	_display.visible = false
+	add_child(_display)
+
+
+func _show_caller(label: String) -> void:
+	if _display == null:
+		return
+	_display.text = label
+	_display.visible = label != ""
+
+
 func _line(speaker: String, text: String) -> DialogueLine:
 	var l: DialogueLine = DialogueLine.new()
 	l.speaker = speaker
@@ -134,6 +192,7 @@ func _on_dialogue_finished(id: StringName, choice: int) -> void:
 		_wakeup = null
 	state = State.IDLE
 	_call = null
+	_show_caller("")
 	AudioManager.stop_loop(_loop_handle)
 	_loop_handle = null
 	AudioManager.play_sfx(&"phone_hangup", global_position)
@@ -145,8 +204,14 @@ func _on_dialogue_finished(id: StringName, choice: int) -> void:
 
 func _update_interactable() -> void:
 	var wakeup_due: bool = state == State.IDLE and GuestManager.get_due_wakeup() != null
-	interactable.enabled = state == State.RINGING or wakeup_due
-	interactable.prompt_text = "Place wake-up call" if wakeup_due else "Answer phone"
+	var outgoing: bool = state == State.IDLE and _outgoing != null and not wakeup_due
+	interactable.enabled = state == State.RINGING or wakeup_due or outgoing
+	if wakeup_due:
+		interactable.prompt_text = "Place wake-up call"
+	elif outgoing:
+		interactable.prompt_text = _outgoing_prompt
+	else:
+		interactable.prompt_text = "Answer phone"
 
 
 func _start_blink() -> void:

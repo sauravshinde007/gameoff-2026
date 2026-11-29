@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_garza_checkout.tres" id="r0"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"garza"
+display_name = "Mr. Garza"
+preexisting = true
+arrival_minute = 630
+persistent = true
+dialogue_checkout = ExtResource("r0")

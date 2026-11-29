@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BusRideData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/bus_ride_data.gd" id="1_ride"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_bus_thoughts.tres" id="2_thoughts"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day1_bus_arrival.tres" id="3_arrival"]
+[ext_resource type="Resource" path="res://data/lighting/bus_dawn.tres" id="4_light"]
+
+[resource]
+script = ExtResource("1_ride")
+thoughts = ExtResource("2_thoughts")
+arrival = ExtResource("3_arrival")
+lighting_preset = ExtResource("4_light")

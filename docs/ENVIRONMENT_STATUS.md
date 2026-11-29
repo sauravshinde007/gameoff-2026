@@ -1,4 +1,4 @@
-# ROOM 13 — Environment Milestone Status
+# SUNDOWN MOTEL — Environment Milestone Status
 
 Status: all seven environment tasks are built and headless-validated. Waiting for the user's in-editor review and approval. No other game systems should be started until that approval.
 
@@ -9,8 +9,10 @@ Status: all seven environment tasks are built and headless-validated. Waiting fo
 - All six rooms (01-06) are furnished and enterable (02, 04, 06 added 2026-11-16, same room base with different colours/extras). Rooms 02, 04 and 06 keep closed curtains; 02 and 06 glow at night.
 - Reception additions: larger windows, side window, porch, sofa, notice board, coffee station, door to the owner's office.
 - Owner's office, laundry, storage, staff corridor and a rear service yard. All furnished with decorative props only.
+- Staff corridor mirror (added 2026-11-29 for the day 2 mirror moment): `CorridorMirror` on the corridor's end wall, glass facing back toward the reception archway. The corridor light is now a `FlickerLight` (group `staff_corridor_lights`; it stays in `hallway_lights` for day/night scaling). Both live in `scenes/environment/service/staff_corridor.tscn`, so Free Roam has them too.
 - Courtyard with parking bays, GGBot parked cars, street lamps, motel sign, vending and ice machines, fences, entrance gate, PSX trees, highway backdrop with random passing cars.
 - Day and night use the same geometry. Presets: `data/lighting/day.tres` and `night.tres` (distance fog, sun/moon, ambient, grade, light scales).
+- Atmosphere (2026-11-29): every preset is misty, high-contrast and desaturated, so even the day shift feels uneasy. Day is grey overcast mist (fog 5 to 48 m), sunset is a muted orange haze (4 to 42 m) and night is dark blue fog (4 to 36 m). The sky is mostly hidden by fog (`sky_fog_affect` 0.88 to 0.92). `DayNightCycle` blends them as before. The day 1 bus ride uses `data/lighting/bus_dawn.tres` in the same style.
 - Timed day/night cycle (`scripts/environment/day_night_cycle.gd`, added 2026-11-19): blends night -> sunset (`sunset.tres`, PSX Sky Sampler Sunset_Orange) -> day -> sunset -> night by hour, cross-fades the sky panoramas (`assets/shaders/sky_blend.gdshader`) and moves the sun/moon on an arc. Main game follows the shift clock (6 AM-10 PM); Free Roam runs its own looping clock (N skips 2 hours).
 - Free Roam mode (title screen) for reviewing the environment: time of day loops, N skips 2 hours, ESC opens the pause menu.
 

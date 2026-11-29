@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="DialogueData" format=3]
+[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://bmnrkp0e2s5r3"]
 
-[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
-[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+[ext_resource type="Script" uid="uid://bn3cpmd43uwa5" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://boick2s5pjf7x" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("2_l")
@@ -17,3 +17,4 @@ text = "One second, it's on the rack."
 script = ExtResource("1_d")
 id = &"day1_reyes_remind_key"
 lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1")])
+choices = null

@@ -5,10 +5,14 @@ extends Node3D
 ## working until the player pours in a carried fuel can.
 
 signal fuel_changed(percent: float)
-## Emitted when the critical (no ice / coffee) state flips.
+## Emitted when the power (ice / coffee) state flips: critical fuel, or a stall.
 signal power_changed()
+## A stalled generator was repaired with the tools.
+signal repaired()
 
 const FUEL_ITEM: StringName = &"fuel"
+const TOOLS_ITEM: StringName = &"tools"
+const REPAIR_TASK_ID: StringName = &"repair_generator"
 
 @export var tuning: SimTuning = preload("res://data/sim/sim_tuning.tres")
 @export var point_size: Vector3 = Vector3(2.0, 1.4, 2.0)
@@ -23,6 +27,9 @@ var _last_minute: int = 0
 var _task_id: StringName = &""
 var _task_count: int = 0
 var _was_critical: bool = false
+## Stalled (story): the engine has stopped, no power, and it needs the tools to restart.
+var _stalled: bool = false
+var _repairing: bool = false
 
 
 func _ready() -> void:
@@ -51,10 +58,37 @@ func is_critical() -> bool:
 	return _fuel <= tuning.generator_critical_fuel
 
 
+func is_stalled() -> bool:
+	return _stalled
+
+
+## Power for the ice machine and coffee maker: fuel above critical and the engine running.
+func has_power() -> bool:
+	return not is_critical() and not _stalled
+
+
+## The engine stops (story: a breakdown). No power and no fuel drain until it is repaired with
+## carried tools. Adds the repair task.
+func stall(message: String = "The generator has stalled. Ice and coffee are off.") -> void:
+	if _stalled:
+		return
+	_stalled = true
+	AudioManager.play_sfx(&"light_off", global_position)
+	_say(message)
+	var task: TaskData = TaskData.new()
+	task.id = REPAIR_TASK_ID
+	task.text = "Repair the generator (tools are in the chest)"
+	task.category = &"maintenance"
+	task.priority = TaskData.Priority.URGENT
+	TaskManager.add_task(task)
+	_refresh_prompt()
+	power_changed.emit()
+
+
 func _on_time_changed(minute: int) -> void:
 	var elapsed: int = minute - _last_minute
 	_last_minute = minute
-	if elapsed <= 0 or not ShiftManager.running:
+	if elapsed <= 0 or not ShiftManager.running or _stalled:
 		return
 	_set_fuel(_fuel - tuning.generator_drain_per_hour * float(elapsed) / 60.0)
 
@@ -93,6 +127,10 @@ func _update_task() -> void:
 
 
 func _refresh_prompt() -> void:
+	if _stalled:
+		interactable.prompt_text = "Repair generator" if InventoryManager.has_carried(TOOLS_ITEM) \
+				else "Generator (stalled)"
+		return
 	var text: String = "Generator (fuel %d%%)" % int(round(_fuel))
 	if InventoryManager.has_carried(FUEL_ITEM):
 		text = "Refuel generator (fuel %d%%)" % int(round(_fuel))
@@ -105,6 +143,9 @@ func _say(text: String) -> void:
 
 func _on_interacted(_by: Node) -> void:
 	TaskManager.complete_task(check_task_id)
+	if _stalled:
+		_try_repair()
+		return
 	if _fuel >= 100.0:
 		_say("The generator is full.")
 		return
@@ -116,3 +157,24 @@ func _on_interacted(_by: Node) -> void:
 	_set_fuel(_fuel + tuning.generator_fuel_per_can)
 	AudioManager.play_sfx(&"door_close", global_position)
 	_say("Generator refuelled: %d%%." % int(round(_fuel)))
+
+
+func _try_repair() -> void:
+	if _repairing:
+		return
+	if not InventoryManager.has_carried(TOOLS_ITEM):
+		_say("It won't start. The tools are in the chest by the generator.")
+		return
+	_repairing = true
+	WorkTransition.run(get_tree(), "Repairing the generator...", tuning.repair_seconds, _finish_repair)
+
+
+## Tools stay in hand: they still have to go back in the chest.
+func _finish_repair() -> void:
+	_repairing = false
+	_stalled = false
+	TaskManager.complete_task(REPAIR_TASK_ID)
+	_refresh_prompt()
+	power_changed.emit()
+	_say("The generator coughs and runs again.")
+	repaired.emit()

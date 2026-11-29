@@ -103,13 +103,14 @@ func _roll_stay_minutes() -> int:
 	return tuning.long_stay_minutes if _rng.randf() < tuning.long_stay_chance else tuning.min_stay_minutes
 
 
-## A staying guest walks from their room to the desk to check out.
-func spawn_checkout(rec: GuestRecord) -> Guest:
+## A staying guest walks from their room to the desk to check out. A story `profile` gives them
+## their own look (model or tint).
+func spawn_checkout(rec: GuestRecord, profile: StoryGuestData = null) -> Guest:
 	var slot: int = _free_slot()
 	var door: Node3D = _room_door(rec.room_id)
 	if slot < 0 or door == null:
 		return null
-	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_OUT, false, false)
+	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_OUT, false, false, profile)
 	var to_room: PackedVector3Array = route_to_room(rec.room_id)
 	var points: PackedVector3Array = PackedVector3Array()
 	for i: int in range(to_room.size() - 1, -1, -1):
@@ -124,16 +125,17 @@ func spawn_checkout(rec: GuestRecord) -> Guest:
 	return guest
 
 
-## A named story guest walks in from the gate as a walk-in. Null if no desk slot is free.
-func spawn_story_guest(profile: StoryGuestData) -> Guest:
+## A named story guest walks in from the gate: a walk-in, or for an existing booking when
+## `reservation_id` is given. Null if no desk slot is free.
+func spawn_story_guest(profile: StoryGuestData, reservation_id: String = "") -> Guest:
 	var slot: int = _free_slot()
 	if slot < 0:
 		return null
-	var rec: GuestRecord = GuestManager.create_guest(profile.display_name)
+	var rec: GuestRecord = GuestManager.create_guest(profile.display_name, reservation_id)
 	rec.persistent = profile.persistent
 	if profile.locked_satisfaction >= 0:
 		rec.satisfaction = profile.locked_satisfaction
-	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_IN, true, true, profile)
+	var guest: Guest = _make_guest(rec, Guest.Mode.CHECK_IN, reservation_id.is_empty(), true, profile)
 	guest.global_position = _pick_road_point()
 	_claim_slot(guest, slot)
 	guest.begin_walk_to_desk(_arrival_points(desk_slots[slot]), doors_for_exit())
@@ -153,6 +155,11 @@ func _apply_profile(guest: Guest, profile: StoryGuestData) -> void:
 		guest.dialogue_remind_key = profile.dialogue_remind_key
 	if profile.dialogue_handover != null:
 		guest.dialogue_handover = profile.dialogue_handover
+	_apply_look(guest, profile)
+
+
+## The story guest's body: their own model scene, or the plain model tinted.
+func _apply_look(guest: Guest, profile: StoryGuestData) -> void:
 	if profile.model_scene == null:
 		(guest.get_node("Model") as RetroModel).tint = profile.tint
 		return
@@ -193,6 +200,8 @@ func _make_guest(rec: GuestRecord, mode: Guest.Mode, walk_in: bool, generated: b
 		guest.dialogue_remind_key = null
 		guest.dialogue_handover = null
 		guest.check_in_task_id = &""
+		if profile != null:
+			_apply_look(guest, profile)
 	guest.setup(rec, mode, self, walk_in)
 	guest.departed.connect(_on_guest_departed)
 	add_child(guest)

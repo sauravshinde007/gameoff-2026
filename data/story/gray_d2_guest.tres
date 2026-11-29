@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/mr_gray.tscn" id="model_scene"]
+[ext_resource type="Resource" path="res://data/dialogue/story/gray_d2_checkout.tres" id="dialogue_checkout"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"gray"
+display_name = "Mr. Gray"
+preexisting = true
+arrival_minute = 520
+locked_satisfaction = 90
+persistent = true
+model_scene = ExtResource("model_scene")
+dialogue_checkout = ExtResource("dialogue_checkout")

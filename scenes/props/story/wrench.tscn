@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="1_int"]
+
+[sub_resource type="StandardMaterial3D" id="M_steel"]
+albedo_color = Color(0.5, 0.52, 0.55, 1)
+metallic = 0.5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="M_dirt"]
+transparency = 1
+albedo_color = Color(0.25, 0.19, 0.12, 0.6)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_shaft"]
+size = Vector3(0.04, 0.02, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_head"]
+size = Vector3(0.09, 0.02, 0.07)
+
+[sub_resource type="PlaneMesh" id="Mesh_dirt"]
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="Shape_pick"]
+size = Vector3(0.6, 0.35, 0.6)
+
+[node name="Wrench" type="Node3D"]
+
+[node name="Dirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_dirt")
+surface_material_override/0 = SubResource("M_dirt")
+cast_shadow = 0
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.766, 0, 0.643, 0, 1, 0, -0.643, 0, 0.766, 0, 0.015, 0)
+mesh = SubResource("Mesh_shaft")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.766, 0, 0.643, 0, 1, 0, -0.643, 0, 0.766, 0.11, 0.015, 0.13)
+mesh = SubResource("Mesh_head")
+surface_material_override/0 = SubResource("M_steel")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("1_int")
+prompt_text = "Pick up wrench"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Shape_pick")

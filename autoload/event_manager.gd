@@ -89,5 +89,5 @@ func _fire(e: EventData) -> void:
 	_fired[e.id] = true
 	ShiftManager.release(e.id)
 	if e.phone_call != null:
-		get_tree().call_group(&"telephone", &"ring", e.phone_call)
+		get_tree().call_group(&"telephone", &"ring", e.phone_call, e.caller_label)
 	event_triggered.emit(e.id)

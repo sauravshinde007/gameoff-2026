@@ -44,5 +44,5 @@ shape = SubResource("Box_area")
 
 [node name="Footsteps" type="Node3D" parent="."]
 script = ExtResource("9_steps")
-stride = 0.8
+stride = 1.37
 volume_offset_db = -2.0

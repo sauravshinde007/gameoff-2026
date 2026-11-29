@@ -15,6 +15,8 @@ var _ring_token: int = 0
 var _answered: int = 0
 var _missed: int = 0
 var _call_number: int = 0
+## Wording picked last time per call key, so the same call never repeats back to back.
+var _last_variant: Dictionary[StringName, int] = {}
 var _phone: Telephone = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -99,6 +101,16 @@ func _new_dialogue(kind: StringName) -> DialogueData:
 	return d
 
 
+## A random wording that fits the time of day, never the one used last time for this key.
+func _pick_variant(key: StringName, variants: Array) -> Dictionary:
+	var fits: Array[int] = PhoneLines.eligible(variants, PhoneLines.period(ShiftManager.get_minute()))
+	if fits.size() > 1 and _last_variant.has(key):
+		fits.erase(_last_variant[key])
+	var index: int = fits[_rng.randi() % fits.size()]
+	_last_variant[key] = index
+	return variants[index]
+
+
 func _line(speaker: String, text: String) -> DialogueLine:
 	var l: DialogueLine = DialogueLine.new()
 	l.speaker = speaker
@@ -135,11 +147,11 @@ func _prepare_reservation() -> Dictionary:
 	var caller: String = _unused_name()
 	var accepting: bool = _free_capacity() > 0
 	var d: DialogueData = _new_dialogue(&"reservation")
+	var v: Dictionary = _pick_variant(&"reservation", PhoneLines.RESERVATION)
 	d.lines = [
-		_line(caller, "Hello, front desk? Do you have a room for tonight?"),
-		_line(caller, "I'd get in around %s. The name is %s." % [
-			ShiftManager.format_minute(ShiftManager.get_minute() + tuning.booking_arrival_delay_minutes),
-			caller]),
+		_line(caller, v["hello"]),
+		_line(caller, String(v["arrive"]).format({"name": caller, "time": ShiftManager.format_minute(
+				ShiftManager.get_minute() + tuning.booking_arrival_delay_minutes)})),
 	]
 	d.choices = PackedStringArray(["Yes, I'll book it for you.", "Sorry, we're full tonight."]) \
 			if accepting else PackedStringArray(["Sorry, we're full tonight."])
@@ -149,11 +161,12 @@ func _prepare_reservation() -> Dictionary:
 func _prepare_enquiry() -> Dictionary:
 	var free: bool = _free_capacity() > 0
 	var d: DialogueData = _new_dialogue(&"enquiry")
+	var v: Dictionary = _pick_variant(&"enquiry", PhoneLines.ENQUIRY)
 	d.lines = [
-		_line("Caller", "Hi, do you have any vacancies tonight? And what is the rate?"),
+		_line("Caller", v["ask"]),
 		_line("You", "Yes, we have rooms. It is $%d a night." % EconomyManager.config.room_price \
 				if free else "I'm sorry, we're full tonight."),
-		_line("Caller", "Thanks, I'll think about it." if free else "Okay. Thanks anyway."),
+		_line("Caller", v["free"] if free else v["full"]),
 	]
 	return {"kind": &"enquiry", "dialogue": d}
 
@@ -168,9 +181,10 @@ func _prepare_cancellation() -> Dictionary:
 	if target == null:
 		return {}
 	var d: DialogueData = _new_dialogue(&"cancellation")
+	var v: Dictionary = _pick_variant(&"cancellation", PhoneLines.CANCELLATION)
 	d.lines = [
-		_line(target.guest_name, "Hello? I booked a room for tonight under %s." % target.guest_name),
-		_line(target.guest_name, "Something came up. I need to cancel, I'm sorry."),
+		_line(target.guest_name, String(v["a"]).format({"name": target.guest_name})),
+		_line(target.guest_name, String(v["b"]).format({"name": target.guest_name})),
 	]
 	d.choices = PackedStringArray(["Cancel the reservation.", "Sorry, it cannot be cancelled."])
 	return {"kind": &"cancellation", "res_id": target.id, "name": target.guest_name, "dialogue": d}
@@ -190,9 +204,11 @@ func _prepare_service(type: StringName) -> Dictionary:
 	var room: RoomData = RoomManager.get_room(rec.room_id)
 	var info: Dictionary = GuestManager.REQUEST_INFO[type]
 	var d: DialogueData = _new_dialogue(&"service")
+	var opener: Dictionary = _pick_variant(&"service_open", PhoneLines.SERVICE_OPENERS)
+	var asks: Array = PhoneLines.SERVICE_ASKS.get(type, [info["call"]])
 	d.lines = [
-		_line(rec.display_name, "Hello, front desk? This is %s." % room.display_name),
-		_line(rec.display_name, info["call"]),
+		_line(rec.display_name, String(opener["text"]).format({"room": room.display_name})),
+		_line(rec.display_name, asks[_rng.randi() % asks.size()]),
 	]
 	var yes: String = "I'll schedule your wake-up call." if type == &"wakeup" else "Of course, I'll take care of it."
 	d.choices = PackedStringArray([yes, "Sorry, I can't help with that right now."])

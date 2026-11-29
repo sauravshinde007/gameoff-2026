@@ -3,6 +3,8 @@ extends CanvasLayer
 ## "Shift complete" screen with the shift report. Shown by main.gd when the shift ends.
 
 signal restart_requested
+## The player picked "Start Day N" on a story day's end screen.
+signal next_day_requested(day_number: int)
 
 @export var time_text: String = "2:00 PM"
 @export var title_text: String = "SHIFT COMPLETE"
@@ -15,6 +17,9 @@ signal restart_requested
 @onready var closing_label: Label = %ClosingLabel
 @onready var restart_button: Button = %RestartButton
 @onready var quit_button: Button = %QuitButton
+
+## Gets focus when the screen shows (the next-day button if there is one).
+var _focus_button: Button
 
 
 func _ready() -> void:
@@ -31,12 +36,19 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 
 
-## Story day ending: new title, and a disabled "Day 2 coming" button until the next day exists.
-func set_day_complete(title: String, next_label: String = "Day 2 coming") -> void:
+## Story day ending: new title and a "Start Day N" button, disabled ("Day N coming") until
+## that day exists in SaveGame.DAYS.
+func set_day_complete(title: String, next_day: int) -> void:
 	title_label.text = title
 	var next_button: Button = Button.new()
-	next_button.text = next_label
-	next_button.disabled = true
+	var exists: bool = SaveGame.DAYS.has(next_day)
+	next_button.text = ("Start Day %d" if exists else "Day %d coming") % next_day
+	next_button.disabled = not exists
+	if exists:
+		next_button.pressed.connect(func() -> void:
+			AudioManager.play_sfx(&"ui_click")
+			next_day_requested.emit(next_day))
+		_focus_button = next_button
 	next_button.custom_minimum_size = restart_button.custom_minimum_size
 	next_button.add_theme_font_size_override("font_size", 28)
 	restart_button.get_parent().add_child(next_button)
@@ -49,7 +61,7 @@ func show_screen(report: Dictionary = {}) -> void:
 	visible = true
 	content.modulate.a = 0.0
 	create_tween().tween_property(content, "modulate:a", 1.0, fade_seconds)
-	restart_button.grab_focus()
+	(_focus_button if _focus_button != null else restart_button).grab_focus()
 
 
 func _on_restart_pressed() -> void:

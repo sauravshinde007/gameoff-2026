@@ -40,6 +40,21 @@ extends Resource
 @export var closed_rooms: Array[int] = []
 ## false = the computer's Supplies (purchases) tab is hidden.
 @export var supplies_tab_enabled: bool = true
+## Non-empty = the day starts with only these rooms occupied (room id -> guest name). The
+## room database's default guests and bookings are dropped. Empty = use the database as is.
+@export var starting_guests: Dictionary = {}
+## Stock set at the start of the day (item id -> quantity). Items not listed keep their default.
+@export var stock_overrides: Dictionary = {}
+@export_group("Scripted requests")
+## A staying guest phones with a service request at each of these shift minutes, one entry per
+## request (request_types[i] at request_minutes[i]). Waits for a free phone and a guest to ask.
+@export var request_minutes: PackedInt32Array = PackedInt32Array()
+## Request types (see GuestManager.REQUEST_INFO): towels, pillows, coffee, ice...
+@export var request_types: PackedStringArray = PackedStringArray()
+@export_group("")
+## Per-day story beats (one-off props, scenes and checks). Added as a child of the director.
+## If its root has begin_closing_beat(), the director hands the closing beat to it.
+@export var beats_scene: PackedScene
 @export_group("Closing beat")
 ## true = once the closing chores are done, dusk falls, a thud sounds behind the closed room and
 ## the scare plays (at the "Check noise" spot or the gate) before the day ends.
@@ -64,3 +79,5 @@ extends Resource
 ## Flag set when the day is complete (the future day loop reads it).
 @export var complete_flag: StringName = &""
 @export var end_title: String = ""
+## Seated bus ride played before the day starts (Start from the title). null = none.
+@export var intro_ride: BusRideData

@@ -26,6 +26,10 @@ signal open_changed(open: bool)
 ## Swing angle. Positive opens away from the labelled (front) face.
 @export var open_degrees: float = 95.0
 @export var open_seconds: float = 0.5
+## An open door swings shut by itself after this many seconds with nobody near it. 0 = never.
+@export var auto_close_seconds: float = 8.0
+## Anyone (the player or a guest) closer than this to the door (metres, horizontal) keeps it open.
+@export var auto_close_clear_distance: float = 1.8
 
 @onready var hinge: Node3D = $Hinge
 @onready var leaf: CSGBox3D = $Hinge/Leaf
@@ -52,6 +56,7 @@ var _key_action: String = ""
 ## the door opens and closes normally (e.g. "Lock" only from outside).
 var _key_allowed: Callable = Callable()
 var _key_poll: float = 0.0
+var _close_timer: Timer
 
 
 func _ready() -> void:
@@ -65,6 +70,10 @@ func _ready() -> void:
 	# Model doors carry no painted number (the room's wall plate shows it).
 	label.visible = room_id > 0 and model_variant <= 0
 	interactable.interacted.connect(_on_interacted)
+	_close_timer = Timer.new()
+	_close_timer.one_shot = true
+	_close_timer.timeout.connect(_on_close_timer)
+	add_child(_close_timer)
 	RoomManager.room_status_changed.connect(_on_room_status_changed)
 	EventManager.flag_set.connect(_on_flag_set)
 	set_process(false)
@@ -102,7 +111,34 @@ func set_open(open: bool, opener: Node3D = null) -> void:
 	_swing_tween = create_tween()
 	_swing_tween.tween_property(hinge, "rotation:y", target, open_seconds)
 	_refresh_prompt()
+	if open and auto_close_seconds > 0.0:
+		_close_timer.start(auto_close_seconds)
+	else:
+		_close_timer.stop()
 	open_changed.emit(open)
+
+
+## Idle timeout: closes the door unless someone is standing at it (then checks again soon).
+func _on_close_timer() -> void:
+	if not _is_open:
+		return
+	if _someone_near():
+		_close_timer.start(1.0)
+		return
+	set_open(false)
+
+
+func _someone_near() -> bool:
+	for group: StringName in [&"player", &"guests"]:
+		for n: Node in get_tree().get_nodes_in_group(group):
+			var body: Node3D = n as Node3D
+			if body == null:
+				continue
+			var offset: Vector3 = body.global_position - global_position
+			offset.y = 0.0
+			if offset.length() < auto_close_clear_distance:
+				return true
+	return false
 
 
 func set_key_locked(locked: bool) -> void:

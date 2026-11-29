@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="1_int"]
+
+[sub_resource type="StandardMaterial3D" id="M_card"]
+albedo_color = Color(0.93, 0.92, 0.86, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="M_ink"]
+albedo_color = Color(0.15, 0.18, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_card"]
+size = Vector3(0.09, 0.003, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_ink"]
+size = Vector3(0.06, 0.001, 0.008)
+
+[sub_resource type="BoxShape3D" id="Shape_pick"]
+size = Vector3(0.3, 0.2, 0.3)
+
+[node name="CardProp" type="Node3D"]
+
+[node name="Card" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0015, 0)
+mesh = SubResource("Mesh_card")
+surface_material_override/0 = SubResource("M_card")
+
+[node name="Ink" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 0.0035, -0.008)
+mesh = SubResource("Mesh_ink")
+surface_material_override/0 = SubResource("M_ink")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("1_int")
+prompt_text = "Take card"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape_pick")

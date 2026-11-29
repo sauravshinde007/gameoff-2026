@@ -9,6 +9,22 @@ colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.7)
 gradient = SubResource("Grad_shade")
 fill_to = Vector2(0, 1)
 
+[sub_resource type="StyleBoxFlat" id="Style_keycap"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="DialogueBox" type="CanvasLayer" unique_id=1494434858]
 layer = 9
 script = ExtResource("1_box")
@@ -80,18 +96,39 @@ theme_override_font_sizes/font_size = 22
 text = "...."
 horizontal_alignment = 1
 
-[node name="SkipLabel" type="Label" parent="."]
+[node name="SkipHint" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
-anchors_preset = -1
-anchor_left = 0.75
-anchor_top = 0.95
-anchor_right = 0.98
-anchor_bottom = 0.99
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -80.0
+offset_right = -40.0
+offset_bottom = -36.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="ActionLabel" type="Label" parent="SkipHint"]
+layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
-text = "[SHIFT] Skip"
-horizontal_alignment = 2
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+text = "Skip"
+vertical_alignment = 1
+
+[node name="KeyCap" type="PanelContainer" parent="SkipHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_keycap")
+
+[node name="KeyLabel" type="Label" parent="SkipHint/KeyCap"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SHIFT"
+horizontal_alignment = 1
+vertical_alignment = 1

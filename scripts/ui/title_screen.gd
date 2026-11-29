@@ -3,6 +3,7 @@ extends Control
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
 const FREE_ROAM_SCENE: String = "res://scenes/free_roam.tscn"
+const BUS_RIDE_SCENE: String = "res://scenes/story/bus_ride.tscn"
 const NPC_VIEWER_SCENE: String = "res://scenes/ui/npc_viewer.tscn"
 
 @export var ambience: StringName = &"night_ambience"
@@ -20,7 +21,10 @@ var _starting: bool = false
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	%TitleLabel.add_theme_font_override("font", preload("res://assets/fonts/screen_font.tres"))
+	# VCR OSD Mono for the game title: "SUNDOWN" in white, "MOTEL" in red (set in the scene).
+	var title_font: Font = preload("res://assets/fonts/pixel_font.tres")
+	%TitleLabel.add_theme_font_override("font", title_font)
+	%MotelLabel.add_theme_font_override("font", title_font)
 	%SubtitleLabel.add_theme_font_override("font", preload("res://assets/fonts/subtitle_font.tres"))
 	start_button.pressed.connect(_on_start_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
@@ -51,9 +55,24 @@ func _ready() -> void:
 	create_tween().tween_property(fade, "modulate:a", 0.0, fade_seconds)
 
 
+## Debug builds only: F2 starts story Day 2 straight away (no save needed; Day 1 flags absent).
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if (event as InputEventKey).physical_keycode == KEY_F2 and SaveGame.DAYS.has(2):
+		get_viewport().set_input_as_handled()
+		SaveGame.requested_day = 2
+		_fade_to(MAIN_SCENE)
+
+
+## Start: Day 1, through its bus ride intro if it has one.
 func _on_start_pressed() -> void:
 	SaveGame.requested_day = 0
-	_fade_to(MAIN_SCENE)
+	if SaveGame.intro_ride_for(1) != null:
+		SaveGame.ride_day = 1
+		_fade_to(BUS_RIDE_SCENE)
+	else:
+		_fade_to(MAIN_SCENE)
 
 
 ## Continue: the saved next day, fresh at the gate, with the saved money and story flags.

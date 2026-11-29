@@ -1,8 +1,8 @@
-# ROOM 13
+# SUNDOWN MOTEL
 
 ## Game Design Document (GDD)
 
-**Project:** ROOM 13\
+**Project:** SUNDOWN MOTEL\
 **Game Jam:** Game Off 2026\
 **Theme:** SHIFT\
 **Engine:** Godot 4.x\
@@ -28,7 +28,7 @@
 
 # 1. Game Overview
 
-ROOM 13 is a first-person game set at an isolated roadside motel. The
+SUNDOWN MOTEL is a first-person game set at an isolated roadside motel. The
 player works at the motel and is responsible for its day-to-day
 operations.
 

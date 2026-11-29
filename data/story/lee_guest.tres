@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StoryGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+[ext_resource type="Resource" path="res://data/dialogue/story/lee_d2_ask.tres" id="dialogue_ask"]
+[ext_resource type="Resource" path="res://data/dialogue/story/lee_d2_remind_room.tres" id="dialogue_remind_room"]
+[ext_resource type="Resource" path="res://data/dialogue/story/lee_d2_remind_key.tres" id="dialogue_remind_key"]
+[ext_resource type="Resource" path="res://data/dialogue/story/lee_d2_handover.tres" id="dialogue_handover"]
+
+[resource]
+script = ExtResource("1_g")
+id = &"lee"
+display_name = "Mrs. Lee"
+booking_event = &"lee_booking"
+arrival_minute = 870
+tint = Color(1, 0.86, 0.92, 1)
+persistent = true
+dialogue_ask = ExtResource("dialogue_ask")
+dialogue_remind_room = ExtResource("dialogue_remind_room")
+dialogue_remind_key = ExtResource("dialogue_remind_key")
+dialogue_handover = ExtResource("dialogue_handover")

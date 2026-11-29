@@ -19,6 +19,13 @@ extends Resource
 @export var stay_minutes: int = 0
 ## Body tint when model_scene is empty (the plain guest model).
 @export var tint: Color = Color.WHITE
+## Id of an event whose phone call is this guest booking ahead. When that call ends, a
+## reservation is made and the guest arrives for it at arrival_minute (not as a walk-in).
+## Empty = walk-in.
+@export var booking_event: StringName = &""
+## A second person (plain model, no record or dialogue of their own) follows the guest about.
+@export var has_companion: bool = false
+@export var companion_tint: Color = Color.WHITE
 ## Room the guest asks for by number (0 = any). The room is held back until they arrive and the
 ## computer refuses any other room for them.
 @export var requested_room: int = 0

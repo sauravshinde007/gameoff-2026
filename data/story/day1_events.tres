@@ -9,6 +9,7 @@ script = ExtResource("2_ev")
 id = &"walt_call_d1"
 trigger_minute = 480
 phone_call = ExtResource("3_walt")
+caller_label = "WALT"
 
 [resource]
 script = ExtResource("1_db")

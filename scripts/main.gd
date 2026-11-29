@@ -48,6 +48,7 @@ func _ready() -> void:
 	EventManager.flag_set.connect(_on_flag_set)
 	ShiftManager.shift_ended.connect(_on_shift_ended)
 	end_screen.restart_requested.connect(restart)
+	end_screen.next_day_requested.connect(start_next_day)
 	pause_menu.restart_requested.connect(restart)
 	pause_menu.title_requested.connect(quit_to_title)
 	gate_exit.body_entered.connect(_on_gate_exit_entered)
@@ -228,6 +229,10 @@ func _on_gate_exit_entered(body: Node3D) -> void:
 		elif director.is_awaiting_gate():
 			director.finish_closing()
 		return
+	if director != null:
+		# Story day with no scare at the close: outro, then closing_finished saves and ends it.
+		director.play_outro()
+		return
 	_day_over = true
 	TaskManager.complete_task(&"leave_gate")
 	_end_day()
@@ -250,8 +255,17 @@ func _on_story_closing_finished() -> void:
 	TaskManager.complete_task(&"leave_gate")
 	var director: StoryDirector = _story_director()
 	if director != null and not director.day.end_title.is_empty():
-		end_screen.set_day_complete(director.day.end_title)
+		end_screen.set_day_complete(director.day.end_title, day_number + 1)
 	_end_day()
+
+
+## End screen "Start Day N": the autosave was just written, so load that day fresh at the gate.
+func start_next_day(next_day: int) -> void:
+	if not SaveGame.DAYS.has(next_day):
+		return
+	_reset_all()
+	SaveGame.requested_day = next_day
+	get_tree().reload_current_scene()
 
 
 ## Controls off, fade to black, then the shift report screen.

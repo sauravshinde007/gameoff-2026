@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Morning. Room 05. I'll settle up."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Already? I thought you had the week."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Change of route. Work calls. You know how it is."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Your boss keeps the keys here? The spares?"
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "On his ring. He doesn't leave them with me."
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Sensible man. And 06? Does anybody ever open it?"
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Not since the pipe went. Walt's orders."
+
+[sub_resource type="Resource" id="L7"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "He lives out here, does he? On site?"
+
+[sub_resource type="Resource" id="L8"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Across the county. He comes in for the night desk."
+
+[sub_resource type="Resource" id="L9"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Long nights for him."
+
+[sub_resource type="Resource" id="L10"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Here. My card. Rats in a wall behave like a smell. If you ever want it looked at."
+
+[sub_resource type="Resource" id="L11"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I'll keep it. Safe drive, Mr. Gray."
+
+[sub_resource type="Resource" id="L12"]
+script = ExtResource("2_l")
+speaker = "Mr. Gray"
+text = "Always."
+
+[resource]
+script = ExtResource("1_d")
+id = &"gray_d2_checkout"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6"), SubResource("L7"), SubResource("L8"), SubResource("L9"), SubResource("L10"), SubResource("L11"), SubResource("L12")])

@@ -4,6 +4,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var display_name: String = ""
+## Small pixel icon shown in the HUD while carried (16x16, drawn at 3x).
+@export var icon: Texture2D
 ## false = unlimited source with no stock count (ice, coffee). Cannot be bought.
 @export var tracked_stock: bool = true
 @export var start_stock: int = 0

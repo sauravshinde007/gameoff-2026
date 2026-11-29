@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/day2_beats.gd" id="1_b"]
+
+[node name="Day2Beats" type="Node"]
+script = ExtResource("1_b")

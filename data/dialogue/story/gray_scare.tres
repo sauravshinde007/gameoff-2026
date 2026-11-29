@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="DialogueData" format=3]
+[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://coj8xa6r8p0ot"]
 
-[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
-[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+[ext_resource type="Script" uid="uid://bn3cpmd43uwa5" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://boick2s5pjf7x" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("2_l")
@@ -27,4 +27,4 @@ text = "Wind in the plywood, probably. Or rats. Walt should get that wall fixed.
 script = ExtResource("1_d")
 id = &"gray_d1_scare"
 lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
-choices = PackedStringArray("Yeah. Probably the wind.", "Please don't sneak up on people.", "...Goodnight, Mr. Gray.")
+choices = PackedStringArray("Yeah. Probably the wind.", "Please don\'t sneak up on people.", "...Goodnight, Mr. Gray.")

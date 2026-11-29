@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Walt? It's Amy. Sorry to wake you. Someone used Room 03 last night, and nobody checked in."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "And the tape on 06 has been smoothed down."
+required_flag = &"d2_tape_seen"
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Someone's re-taped the plastic on 06's end wall, too."
+required_flag = &"d2_sheeting_seen"
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "There were boot prints going round the end of the wing."
+required_flag = &"d2_bootprint_seen"
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "The tools in the chest were all out of place. The wrench was in the yard."
+required_flag = &"d2_chest_disturbed"
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "(a short, dry laugh)"
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Old building. Kids, raccoons, a guest who skipped out on a second night. Don't call me for that."
+
+[sub_resource type="Resource" id="L7"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I could stay till you get in."
+
+[sub_resource type="Resource" id="L8"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "No. You go home. I don't need an audience."
+
+[sub_resource type="Resource" id="L9"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "I'll look at 06 myself tonight. Happy?"
+
+[sub_resource type="Resource" id="L10"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Thanks."
+
+[sub_resource type="Resource" id="L11"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Guests aren't complaining, at least. That's something."
+satisfaction_band = 3
+
+[sub_resource type="Resource" id="L12"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Guests are fine. Mostly."
+satisfaction_band = 2
+
+[sub_resource type="Resource" id="L13"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "And you're losing me customers. Fix that before you fix my walls."
+satisfaction_band = 1
+
+[sub_resource type="Resource" id="L14"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "Amy."
+
+[sub_resource type="Resource" id="L15"]
+script = ExtResource("2_l")
+speaker = "WALT"
+text = "The chest. Tools back in the slots, every night. I mean it."
+
+[sub_resource type="Resource" id="L16"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I will."
+
+[resource]
+script = ExtResource("1_d")
+id = &"walt_day2"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6"), SubResource("L7"), SubResource("L8"), SubResource("L9"), SubResource("L10"), SubResource("L11"), SubResource("L12"), SubResource("L13"), SubResource("L14"), SubResource("L15"), SubResource("L16")])

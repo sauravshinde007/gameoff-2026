@@ -1,4 +1,4 @@
-# ROOM 13 --- Claude Code Instructions
+# SUNDOWN MOTEL --- Claude Code Instructions
 
 First-person 3D motel job simulator for Game Off 2026 (theme: SHIFT),
 built with Godot 4.x and GDScript.
@@ -87,6 +87,11 @@ How to work on the story:
     the simulator (upgrades, employees, loans and so on). Only story,
     horror, antagonist and ending exclusions are lifted, and only as
     the draft describes them.
+
+Story progress: Day 1 and Day 2 are built. Each day is a
+`StoryDayData` (`data/story/day_N.tres`) applied by `StoryDirector`;
+a day's one-off beats live in its `beats_scene` (Day 2:
+`scripts/story/day2_beats.gd`). Day 3 is next.
 
 ## 3. Approved next phase: Motel Simulator V1
 
@@ -341,5 +346,5 @@ service prices, operating expense amounts, shift duration or exact task
 frequency. Make tunable values configurable and identify proposed
 defaults for user review before balancing.
 
-**The goal is to expand ROOM 13 incrementally, preserving a working
+**The goal is to expand SUNDOWN MOTEL incrementally, preserving a working
 playable project throughout development.**

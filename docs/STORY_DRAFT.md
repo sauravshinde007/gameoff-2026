@@ -1,6 +1,6 @@
-# ROOM 13: Story Draft v0.5
+# SUNDOWN MOTEL: Story Draft v0.5
 
-Status: DRAFT for author review. Written 2026-11-25, revised to v0.5 on 2026-11-26, mechanics rollout and background NPCs added the same day. Nothing here is implemented.
+Status: DRAFT for author review. Written 2026-11-25, revised to v0.5 on 2026-11-26, mechanics rollout and background NPCs added the same day. Days 1 and 2 are implemented (2026-11-29); days 3, 4 and the morning are not.
 
 Audience: the author, plus whoever builds NPC models, dialogue and mechanics from it.
 
@@ -12,7 +12,7 @@ v0.5 summary of what changed since v0.4: the game is now four shift days plus a 
 
 Two more points need sign-off: story mode marks Room 06 as `RoomData.Status.OUT_OF_ORDER` and locks it for the whole game, although `CLAUDE.md` says all six rooms are usable in the simulator; and the shift flow changes because Walt takes the night desk (section 13, item 10).
 
-The old MVP "Room 13 incident" stays retired. Nothing here reuses it. The title "ROOM 13" is an open question (section 13).
+The old MVP "Room 13 incident" stays retired. Nothing here reuses it. The game title is now "SUNDOWN MOTEL" (decided 2026-11-29).
 
 Confirmed by the author (from the brief and rulings): everything in section 1 and section 2, and the four-day length. Everything else is provisional until the author rules on it.
 
@@ -63,7 +63,7 @@ All names provisional. Mr. Gray is the only name the killer has in the game.
 
 | Character | Role | Notes for model/dialogue |
 |---|---|---|
-| **Amy** (player) | New hire, 22. Takes the job because it is cash. Owns no car. Takes the bus from the station near the motel (never shown), walks in through the gate each morning and goes home the same way every evening. | Never speaks long. Dialogue choices are short, tired, wry. Player body already exists. |
+| **Amy** (player) | New hire, 22. Takes the job because it is cash. Owns no car. Takes the bus to the station near the motel. The ride is shown once, as a seated intro before day 1 (author decision, 2026-11-29; rides on later days are planned but not written). Walks in through the gate each morning and goes home the same way every evening. | Never speaks long. Dialogue choices are short, tired, wry. Player body already exists. |
 | **Walt** | Owner, 58. Gruff, tired, humourless. Lives across the county. Works the night desk himself to save wages: Amy has the days, he has the nights. Dies on night 2. | Never seen alive. Phone voice (days 1 and 2), sticky notes, one framed photo, one body prop on day 4. |
 | **Mr. Gray** | The killer. Arrives day 1 claiming to sell pest-control supplies. Calm, courteous, tidy, helpful. Never flirts. | Needs a full NPC model, work jacket, clipboard. Mid-40s, forgettable face. Subtle tell: always stands slightly too close to doors. |
 | **Tom** | Long-haul trucker, about 28, close to Amy's age. Loud, entitled, hits on Amy on days 1 to 3. Red herring. | NPC model. Young, cocky and good-looking enough to think he is charming. Harmless in the end, but a real nuisance. Because he is near her age, the hit-ons read as a plausible, pushy come-on rather than an older man's creepiness. |
@@ -107,15 +107,15 @@ Why Mr. Gray is not flirty on purpose: the player spends days 1 to 3 watching To
 
 ## 6. Timeline and runtime budget
 
-The game already runs a 12-minute day shift (6 AM to 2 PM, 90 s per game hour) with a `DAY n` caption. The story needs shorter later shifts, a short closing beat at the end of each shift and an arrival beat each morning. All lengths are tunable.
+The game runs a 12-minute day shift (8 AM to 8 PM, 60 s per game hour) with a `DAY n` caption. The story needs shorter later shifts, a short closing beat at the end of each shift and an arrival beat each morning. All lengths are tunable.
 
 | Segment | Shift | Closing beat | Running total |
 |---|---|---|---|
-| Day 1 (tutorial, boss call, jump scare) | 12 min | 2 min | 14 |
-| Day 2 (report, sheriff, Jim and Bob) | 9 min | 2 min | 25 |
-| Day 3 (smell, Walt missing, blackout) | 8 min | 3 min | 36 |
-| Day 4 (discovery, escape, trapped) | 3 min work, then set piece | about 10 min | 49 |
-| Morning after (police) | | 3 min | about 52 |
+| Day 1 (bus intro, tutorial, boss call, jump scare) | 12 min (+1.5 min bus intro) | 2 min | 15.5 |
+| Day 2 (report, sheriff, Jim and Bob) | 12 min (same as day 1, author ruling 2026-11-29) | 2 min | 29.5 |
+| Day 3 (smell, Walt missing, blackout) | 8 min | 3 min | 40.5 |
+| Day 4 (discovery, escape, trapped) | 3 min work, then set piece | about 10 min | 53.5 |
+| Morning after (police) | | 3 min | about 56.5 |
 
 Levers if it runs long: shorten shifts further (end shift on `shift_end_minute`), drop the day 3 closing beat, trim Jim and Bob. Levers if short: lengthen day 4 stealth, add a second Tom scene, restore the extra beats in the day 3 arrival.
 
@@ -144,6 +144,18 @@ Sim: **basics only** (see section 6a for the full rollout). One new system at a 
 
 Story beats:
 
+0. **Bus ride** (author decision, 2026-11-29; lines provisional). Amy sits on an empty bus before dawn, the last passenger, at a right-hand window seat. The player can look only out of the window and down at Amy's own lap. Outside, the motel's two-lane highway runs through dense forest in thick grey fog. Her thoughts play through the dialogue box (typed text, the player clicks to go on). They set up the premise and nothing later: no Walt by name, no Room 06, no Gray.
+   > AMY: Last one on the bus. Again.
+   > AMY: Rent was due on the first. The landlord stopped saying please on the fifth.
+   > AMY: The agency called it a trial. Cash, every day, no questions.
+   > AMY: "Sundowner Motel. Six rooms. Owner works the nights." That was the whole briefing.
+   > AMY: Forty minutes from town. Nobody stays forty minutes from town on purpose.
+   > AMY: One bar of signal. Then none.
+   > AMY: Check them in. Hand them a key. Smile. I can do that.
+   > AMY: Just get through the week.
+   > DRIVER (unseen, as the bus brakes): Sundowner. Last stop.
+
+   The ride fades in from black with no caption. At the stop it fades to black, the `DAY 1` caption shows, and Amy is at the gate. The player can skip the ride by holding Space. It plays only from Start, not after Restart or Continue.
 1. **Arrival.** Amy unlocks the front door (existing flow). On the desk is Walt's note (existing `manager_note`), now in his voice: short, rude, useful. Rules: Check IDs. Don't leave the desk dark. Keep the generator fed. The tool chest stays shut and the tools go back where they came from. Room 06 is closed. Don't rent it, don't clean it, don't open it. I take the desk at night, we never overlap, leave notes and I'll leave mine.
 2. **Boss call, about 10 minutes in** (caller label `WALT`). Walt calls from his own house, forty minutes away, and is never seen. The call teaches the phone and sets up the world.
 3. **Gray checks in** around midday as a walk-in. He is the best customer of the day: tips, jokes about rats ("Bit of a pest problem on the highway motels, if you ever need a number"), says he needs Room 05 for the week. He asks for 05 by number, then asks what is wrong with 06 next door. Amy repeats Walt's line: water damage, rats in the wall.
@@ -166,18 +178,18 @@ Sample boss call (day 1, plain voice, no jokes):
 
 Sim: busiest day. **New today: guest service requests.** Towels and pillows (taken from storage and carried to the room tray), hot coffee (coffee maker, paid), and buying supplies on the reception computer. Phone reservations also start. The generator repair routine with the tool chest is introduced here (story mechanic 11). The drunk pair arrive. Walt's one remaining call happens here. Keep requests few and slow so the story beats are not drowned out.
 
-1. **Arrival beat.** Walt's sticky note is on the desk, short as ever. The ledger is where she left it. Small wrongness only. The tape on Room 06's door has been smoothed back over, a boot print leads along the wing toward the rear, and the sheeting at the back of the wing is re-taped, though no one ordered a repair.
+1. **Arrival beat.** Walt's sticky note is on the desk, short as ever. Small wrongness only. The tape on Room 06's door has been smoothed back over, a boot print leads along the wing toward the rear, and the sheeting at the back of the wing is re-taped, though no one ordered a repair.
 2. **Generator repair request.** Amy uses the tool chest: open it, take the tools, repair, put every tool back, close it. She saw the tools laid out in their slots on day 1. This time the tools are not in the slots she left them in and one wrench is missing (found later on the shed floor). Small, easy-to-miss wrongness: Gray searched the chest for tools on night 1.
-3. **Gray checks out** early in the morning (his truck leaves). The register shows him gone. Before he goes he asks small questions: where the key ring is kept, whether Room 06 is ever opened, whether the owner lives on site. He offers Amy a business card: "Rats in a wall behave like a smell. If you ever want it looked at." The card is a pick-up prop. Amy is glad he is gone.
+3. **Gray checks out** early in the morning (his truck leaves). The register shows him gone. Before he goes he asks small questions: where the key ring is kept, whether Room 06 is ever opened, whether the owner lives on site. He booked the week on day 1, so Amy says "I thought you had the week." Gray: "Change of route." He offers Amy a business card: "Rats in a wall behave like a smell. If you ever want it looked at." The card is a pick-up prop. Amy is glad he is gone.
 4. **Overnight evidence.** Amy cleans vacant Room 03 and finds a used towel and a cigarette butt in a room nobody booked. She tells the desk computer: Room 03 shows Available.
-5. **Jim and Bob** check in and harass Amy. Sharp scene (section 11). **Tom** returns and escalates (asks Amy to have a drink in his room, uses her name before she gave it).
+5. **Mrs. Lee** books by phone in the morning and arrives in the afternoon for her reservation. She stays through day 4. **Jim and Bob** check in and harass Amy. Sharp scene (section 11). **Tom** walks in again, checks in and escalates (asks Amy to have a drink in his room, uses her name before she gave it). He stays into day 3.
 6. **Amy calls Walt** about the used room, the tape and the re-taped sheeting. Walt laughs it off, a short dry laugh. He says her name for the first time. He says he will look at 06 himself tonight. This is the last time he speaks in the game, and the player does not know it. The sting is how reasonable he sounds, and how much of it is Amy's doing.
 7. **Sheriff Clark's warning** (about 1 minute, early afternoon). Soon after the laughing call, a patrol car pulls into the lot. Sheriff Clark walks in wearing his sheriff's hat, polite. He says a man wanted in two counties for armed robbery and assault was last seen on this highway three days ago. Average build, forties, could be anyone. He may be sleeping in empty buildings or posing as a guest or a tradesman. He asks: "Anybody seem off to you? Guest, delivery, anyone hanging around who shouldn't be?"
    - Amy's thoughts, shown as a short line: Walt just laughed it off. A used towel is not evidence. She does not want to be the new girl who cries wolf.
    - The player picks a response, but every option ends the same way: she says no. Options differ in tone only: "No, nothing." / "It's been quiet." / "Just the usual guests." The refusal is the player's decision and the game never punishes it.
    - Clark does not push, but he warns anyway: lock up at night, do not open doors for strangers, do not go investigating alone. He leaves a card with his direct number on the counter ("Day or night. I mean it."). The card is a small pick-up prop and appears in the day 4 ending. He also pins a printed wanted flyer to the office corkboard. The photo is old and grainy; an attentive player may notice a likeness to Gray. (Walt sees this flyer that night.)
    - Optional detail: Mrs. Lee or Tom is in earshot at the desk. Tom jokes, "Plenty of weirdos on this road, sheriff", which keeps suspicion on the loud man.
-8. **Closing beat.** Amy leaves the ledger on the desk as ordered. First mirror moment: in the staff corridor mirror she sees someone behind her in the doorway. Turn: nothing. Door shut. Light flickers. Realistic reading: she is tired and spooked. Down the highway, Gray's truck sits on the verge of a side road, nose into the trees, though the register says he left this morning.
+8. **Closing beat.** Amy does the usual lock-up, as on day 1 (no ledger step). First mirror moment: in the staff corridor mirror (added to the build for this beat) she sees someone behind her in the doorway. Turn: nothing. Door shut. Light flickers. Realistic reading: she is tired and spooked. Down the highway, Gray's truck sits on the verge of a side road, nose into the trees, though the register says he left this morning.
 
 Sample day 2 call:
 
@@ -299,7 +311,7 @@ Satisfaction already exists (0 to 100 per guest). Proposed use:
 Intent: realistic discomfort and a sense of the player having to manage it at work, not titillation. No sexualised camera, no sexualised descriptions.
 
 - Scenes: Tom (days 1, 2, 3), Jim and Bob (day 2).
-- Pattern: a customer asks for something small, then asks for something personal, then pushes. Each scene offers three responses: deflect politely, state a firm boundary, or phone the boss (which does little: Walt brushes it off on day 2 and stops answering after).
+- Pattern: a customer asks for something small, then asks for something personal, then pushes. Each scene offers three responses: deflect politely, state a firm boundary, or threaten to call the boss. The threat is a line only: Amy never phones Walt about it, so the day 2 report call stays the last time he speaks.
 - Consequences are small and legible: satisfaction change, a later dialogue variant, whether Tom follows her on day 3.
 - Tom's last scene (day 3): if the player was firm earlier he backs off with an insult. If she deflected, he follows her into Room 03. The scene ends with the player able to walk away.
 - Keep Tom a red herring only. After day 3 he checks out and is not a killer.
@@ -320,8 +332,8 @@ Presentation note on mirrors: `Mirror` has a mirror-only render layer. Use it, b
 
 ## 13. Open decisions for the author
 
-1. **Title.** "ROOM 13" has no meaning in the story. Options: (a) rename to match the story (ideas: "OUT OF SERVICE", "VACANCY", "ROOM 06", "THE SUNDOWNER"), (b) keep "ROOM 13" as a hook with no payoff, (c) turn it into payoff: a sign painter's mistake or a joke that Walt refuses to number a room 13, so the closed room is "06" but Walt's old ledger calls it "13". Recommendation: (a). The MVP incident stays retired.
-2. **Why does Amy keep coming back?** She commutes (decided by the author), so she could quit on day 3. Draft answer: she needs the money, Walt has stopped answering, and she tells herself it is not her business. Does the author want a stronger reason, such as rent due or an unpaid first paycheck? With only four days, the single night between day 3 and day 4 is the only moment the player has to ask this.
+1. **Title.** Decided 2026-11-29: the game is named "SUNDOWN MOTEL". (Earlier note: "ROOM 13" had no meaning in the story.) Options: (a) rename to match the story (ideas: "OUT OF SERVICE", "VACANCY", "ROOM 06", "THE SUNDOWNER"), (b) keep "ROOM 13" as a hook with no payoff, (c) turn it into payoff: a sign painter's mistake or a joke that Walt refuses to number a room 13, so the closed room is "06" but Walt's old ledger calls it "13". Recommendation: (a). The MVP incident stays retired.
+2. **Why does Amy keep coming back?** She commutes (decided by the author), so she could quit on day 3. Draft answer: she needs the money, Walt has stopped answering, and she tells herself it is not her business. Does the author want a stronger reason, such as rent due or an unpaid first paycheck? **Partly decided 2026-11-29: her rent is overdue (said in the day 1 bus ride).** What keeps her coming back after day 3 is still open. With only four days, the single night between day 3 and day 4 is the only moment the player has to ask this.
 3. **Walt's body.** Shown once, in a torch beam, behind the bathroom wall (recommended), or only implied by the smell, the boot and the coat.
 4. **Fail state on day 4.** Caught by Mr. Gray: restart from checkpoint (recommended) or story death ending.
 5. **Number of days.** Settled by the author: four shift days plus a morning ending. Old days 2 and 3 are merged. Open follow-up: day 2 is now the heaviest day (report, Jim and Bob, Tom, sheriff, mirror). If it feels crowded in playtest, move the sheriff visit to the start of day 3.
@@ -345,5 +357,7 @@ Presentation note on mirrors: `Mirror` has a mirror-only render layer. Use it, b
 6. Day 4 stealth, the Room 06 reveal and the trapped set piece (13, 14, 16).
 7. Ending conversation and end screen (15).
 8. Audio, models and polish.
+
+Added 2026-11-29: the day 1 bus ride intro (`scenes/story/bus_ride.tscn`, data in `data/story/day1_bus_ride.tres` via `StoryDayData.intro_ride`). It is built so later days can have their own rides.
 
 Each step keeps the project runnable and Free Roam untouched.

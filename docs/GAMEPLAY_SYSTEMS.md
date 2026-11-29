@@ -1,8 +1,8 @@
-# ROOM 13 --- GAMEPLAY SYSTEMS
+# SUNDOWN MOTEL --- GAMEPLAY SYSTEMS
 
 ## Motel Simulator V1 Implementation Specification
 
-**Project:** ROOM 13\
+**Project:** SUNDOWN MOTEL\
 **Engine:** Godot 4.x\
 **Language:** GDScript\
 **Status:** Approved design direction; implementation must proceed
@@ -16,7 +16,7 @@ milestone by milestone.\
 This document translates the approved Motel Simulator V1 design into an
 implementation plan for Claude Code.
 
-ROOM 13 is a first-person motel job simulator. The player runs
+SUNDOWN MOTEL is a first-person motel job simulator. The player runs
 day-to-day operations at a small roadside motel through guest
 interactions, room management, physical errands, simple finances,
 supplies and shift responsibilities.

@@ -2,6 +2,8 @@ class_name TaskList
 extends CanvasLayer
 ## Top-left task list. Standing rules (is_rule) are not shown here; they live in the manager's note.
 ## A completed task turns green, then slides out to the left and the rows below move up.
+## When no real task is open, a generic standing duty ("Look after the motel.") is shown instead,
+## so the list is never empty during a shift. It is not a task: it is never counted or completed.
 ## Only `max_visible` tasks are shown at once; the rest wait in a queue (the header shows how many)
 ## and move up as tasks are done. Order: urgent, then high-priority, then list order.
 
@@ -18,6 +20,17 @@ const BULLET: String = "• "
 @export var urgent_color: Color = Color(1.0, 0.8, 0.35)
 @export var slide_seconds: float = 0.45
 @export var collapse_seconds: float = 0.25
+@export_group("Generic duties")
+## Shown, one at a time, while there is no open task.
+@export var generic_duties: PackedStringArray = PackedStringArray([
+		"Look after the motel.",
+		"Serve the guests.",
+		"Keep an eye on the front desk.",
+		"Check on the guests.",
+		"Keep the motel tidy.",
+])
+## While nothing else is open, the generic duty changes this often.
+@export var generic_rotate_seconds: float = 45.0
 
 @onready var panel: PanelContainer = %Panel
 @onready var box: VBoxContainer = %Box
@@ -27,12 +40,19 @@ const BULLET: String = "• "
 var _rows: Dictionary[StringName, Control] = {}
 var _header_text: String = ""
 var _queued: int = 0
+var _generic_row: Control
+var _generic_index: int = 0
+var _generic_timer: Timer
 
 
 func _ready() -> void:
 	# No box: text sits straight on the scene with an outline, objective-HUD style.
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_header_text = header.text
+	_generic_timer = Timer.new()
+	_generic_timer.wait_time = maxf(generic_rotate_seconds, 1.0)
+	_generic_timer.timeout.connect(_rotate_generic)
+	add_child(_generic_timer)
 	TaskManager.tasks_changed.connect(_refresh)
 	_refresh()
 
@@ -58,6 +78,7 @@ func _refresh() -> void:
 	for t: TaskData in shown:
 		if not _rows.has(t.id):
 			_add_row(t)
+	_update_generic(shown.is_empty())
 	_update_header()
 
 
@@ -86,6 +107,15 @@ func _pick_shown() -> Array[TaskData]:
 
 
 func _add_row(task: TaskData) -> void:
+	var wrapper: Control = _make_row("%s%s" % [BULLET, _row_text(task)],
+			urgent_color if task.priority == TaskData.Priority.URGENT else Color.WHITE)
+	if task.priority == TaskData.Priority.URGENT or task.high_priority:
+		box.move_child(wrapper, 1)  # straight under the header
+	_rows[task.id] = wrapper
+
+
+## A list row: a plain Control wrapping one outlined label, added to the box.
+func _make_row(text: String, color: Color = Color.WHITE) -> Control:
 	var wrapper: Control = Control.new()
 	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrapper.custom_minimum_size = Vector2(row_width, font_size + 10)
@@ -94,21 +124,43 @@ func _add_row(task: TaskData) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = row_width
-	label.text = "%s%s" % [BULLET, _row_text(task)]
-	if task.priority == TaskData.Priority.URGENT:
-		label.add_theme_color_override("font_color", urgent_color)
+	label.text = text
+	if color != Color.WHITE:
+		label.add_theme_color_override("font_color", color)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_constant_override("outline_size", 6)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	wrapper.add_child(label)
 	box.add_child(wrapper)
-	if task.priority == TaskData.Priority.URGENT or task.high_priority:
-		box.move_child(wrapper, 1)  # straight under the header
-	_rows[task.id] = wrapper
-	# Wait a frame so the wrapped text has its real height.
+	_fit_row_height.call_deferred(wrapper, label)
+	return wrapper
+
+
+## Wait a frame so the wrapped text has its real height.
+func _fit_row_height(wrapper: Control, label: Label) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(wrapper) and is_instance_valid(label):
 		wrapper.custom_minimum_size.y = label.get_combined_minimum_size().y
+
+
+## Shows the generic duty while there is nothing real to show, and removes it as soon as there is.
+func _update_generic(needed: bool) -> void:
+	needed = needed and TaskManager.is_active() and not generic_duties.is_empty()
+	if needed and _generic_row == null:
+		_generic_row = _make_row("%s%s" % [BULLET, generic_duties[_generic_index % generic_duties.size()]])
+		_generic_timer.start()
+	elif not needed and _generic_row != null:
+		_remove_row(_generic_row)
+		_generic_row = null
+		_generic_timer.stop()
+
+
+func _rotate_generic() -> void:
+	if _generic_row == null or generic_duties.size() < 2:
+		return
+	_generic_index = (_generic_index + 1) % generic_duties.size()
+	var label: Label = _generic_row.get_node("Label")
+	label.text = "%s%s" % [BULLET, generic_duties[_generic_index]]
 
 
 func _row_text(task: TaskData) -> String:

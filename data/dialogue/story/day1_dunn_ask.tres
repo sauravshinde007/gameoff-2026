@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="DialogueData" format=3]
+[gd_resource type="Resource" script_class="DialogueData" format=3 uid="uid://0nc0vs7ewp3l"]
 
-[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
-[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+[ext_resource type="Script" uid="uid://bn3cpmd43uwa5" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://boick2s5pjf7x" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("2_l")
@@ -32,4 +32,4 @@ text = "Is Walt still too cheap to fix that sign?"
 script = ExtResource("1_d")
 id = &"day1_dunn_ask"
 lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
-choices = PackedStringArray("\"Seems like it.\"", "\"I wouldn't know yet.\"")
+choices = PackedStringArray("\"Seems like it.\"", "\"I wouldn\'t know yet.\"")

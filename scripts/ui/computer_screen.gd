@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Old-style motel management terminal. Reads RoomManager; assigns rooms to reservations.
 
 signal closed
+## The terminal was opened (story beats listen for a check on the computer).
+signal opened
 
 const GREEN: Color = Color(0.93, 0.96, 1.0)  # text / lines (white-blue)
 const GREEN_DIM: Color = Color(0.0, 0.2, 0.62)  # selected rows, pressed buttons
@@ -64,6 +66,7 @@ func open() -> void:
 	_select_first_pending_if_needed()
 	_refresh()
 	_set_status("Ready.", false)
+	opened.emit()
 
 
 ## Story days can hide the purchases tab.

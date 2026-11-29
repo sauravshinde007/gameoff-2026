@@ -1,7 +1,7 @@
-# ROOM 13 — Environment Design & Implementation Specification
+# SUNDOWN MOTEL — Environment Design & Implementation Specification
 
 **Document:** Environment milestone specification  
-**Project:** ROOM 13  
+**Project:** SUNDOWN MOTEL  
 **Engine:** Godot 4.x  
 **Implementation language:** GDScript  
 **Status:** Approved environment scope; ready for project inspection and greybox implementation  

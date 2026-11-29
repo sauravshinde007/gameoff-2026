@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/components/interactable.gd" id="1_int"]
+
+[sub_resource type="StandardMaterial3D" id="M_paper"]
+albedo_color = Color(0.9, 0.88, 0.8, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_photo"]
+albedo_color = Color(0.36, 0.36, 0.35, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_figure"]
+albedo_color = Color(0.17, 0.17, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_pin"]
+albedo_color = Color(0.75, 0.12, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_paper"]
+size = Vector3(0.22, 0.3, 0.002)
+
+[sub_resource type="BoxMesh" id="Mesh_photo"]
+size = Vector3(0.11, 0.12, 0.002)
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+radius = 0.022
+height = 0.05
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_shoulders"]
+size = Vector3(0.08, 0.035, 0.002)
+
+[sub_resource type="SphereMesh" id="Mesh_pin"]
+radius = 0.007
+height = 0.014
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxShape3D" id="Shape_pick"]
+size = Vector3(0.3, 0.38, 0.12)
+
+[node name="WantedFlyer" type="Node3D"]
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_paper")
+surface_material_override/0 = SubResource("M_paper")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, 0.002)
+pixel_size = 0.0012
+modulate = Color(0.08, 0.08, 0.08, 1)
+outline_size = 0
+text = "WANTED"
+font_size = 48
+
+[node name="Photo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.0015)
+mesh = SubResource("Mesh_photo")
+surface_material_override/0 = SubResource("M_photo")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 0.1, 0, 0.035, 0.003)
+mesh = SubResource("Mesh_head")
+surface_material_override/0 = SubResource("M_figure")
+
+[node name="Shoulders" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0.003)
+mesh = SubResource("Mesh_shoulders")
+surface_material_override/0 = SubResource("M_figure")
+
+[node name="Text" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0.002)
+pixel_size = 0.0006
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+text = "ARMED ROBBERY
+ASSAULT
+MALE, 40s, AVERAGE BUILD
+CALL COUNTY SHERIFF"
+font_size = 32
+
+[node name="Pin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.006)
+mesh = SubResource("Mesh_pin")
+surface_material_override/0 = SubResource("M_pin")
+
+[node name="Interactable" type="Area3D" parent="."]
+script = ExtResource("1_int")
+prompt_text = "Look at the flyer"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("Shape_pick")

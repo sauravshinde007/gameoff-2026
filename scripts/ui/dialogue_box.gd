@@ -31,7 +31,7 @@ const SUBTITLE_FONT: Font = preload("res://assets/fonts/m6x11.ttf")
 @onready var name_label: Label = %NameLabel
 @onready var choices_box: VBoxContainer = %ChoicesBox
 @onready var hint_label: Label = %HintLabel
-@onready var skip_label: Label = %SkipLabel
+@onready var skip_label: Control = %SkipHint
 
 var _typing: bool = false
 var _choosing: bool = false
@@ -51,8 +51,6 @@ func _ready() -> void:
 	name_label.add_theme_font_override("font", SUBTITLE_FONT)
 	name_label.add_theme_font_size_override("font_size", 22)
 	hint_label.add_theme_font_size_override("font_size", 22)
-	skip_label.add_theme_font_override("font", SUBTITLE_FONT)
-	skip_label.add_theme_font_size_override("font_size", 22)
 	name_label.add_theme_color_override("font_color", name_color)
 	DialogueManager.dialogue_started.connect(_on_started)
 	DialogueManager.line_shown.connect(_on_line)

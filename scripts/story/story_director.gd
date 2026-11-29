@@ -34,6 +34,8 @@ var _seen_hints: Dictionary[StringName, bool] = {}
 var _story_guests: Dictionary = {}
 ## StoryGuestData id -> their GuestRecord (lives on after the node is gone).
 var _story_records: Dictionary[StringName, GuestRecord] = {}
+## StoryGuestData id -> the reservation made when their booking call ended.
+var _bookings: Dictionary[StringName, String] = {}
 ## StoryGuestData id -> arrival minute moved forward by an idle gap.
 var _arrival_override: Dictionary[StringName, int] = {}
 ## StoryGuestData id -> their check-out walk has been started.
@@ -50,6 +52,11 @@ var _closing_started: bool = false
 var _awaiting_gate: bool = false
 var _noise_spot: Interactable
 var _noise_door: Door
+## The day's beats node (StoryDayData.beats_scene), or null.
+var _beats: Node
+## Index into day.request_minutes of the next scripted request.
+var _next_request: int = 0
+var _outro_playing: bool = false
 
 
 func _enter_tree() -> void:
@@ -71,6 +78,10 @@ func _enter_tree() -> void:
 	ShiftManager.reset()
 	TaskManager.load_tasks(day.tasks)
 	GuestManager.tuning = day.tuning
+	if not day.starting_guests.is_empty():
+		# The day's own overnight guests replace the database defaults (records rebuilt to match).
+		RoomManager.set_start_state(day.starting_guests)
+		GuestManager.reset()
 	if day.events != null:
 		EventManager.database = day.events
 		EventManager.reset()
@@ -85,8 +96,9 @@ func _enter_tree() -> void:
 	if spawner != null and not day.scripted_guest_enabled:
 		spawner.set("spawn_scripted_guest", false)
 		RoomManager.cancel_reservation(String(spawner.get("scripted_reservation_id")))
-	if not saved.is_empty():
-		# Continue: money and story flags carry over from the saved day.
+	if not saved.is_empty() and int(saved["next_day"]) == day.day_number:
+		# Continue: money and story flags carry over from the saved day. (A debug jump to a day
+		# the save does not lead to starts clean, so a later day's flags never leak in.)
 		EconomyManager.restore_balance(int(saved["balance"]))
 		EventManager.restore_flags(saved["flags"])
 	_apply_world.call_deferred()
@@ -128,6 +140,7 @@ func _apply_world() -> void:
 	_rng.randomize()
 	for room_id: int in day.dirty_rooms:
 		RoomManager.set_needs_cleaning(room_id)
+	_bind_preexisting_records()
 	for r: RoomData in RoomManager.get_rooms():
 		_last_status[r.id] = r.status
 	RoomManager.room_status_changed.connect(_on_room_status_changed)
@@ -145,6 +158,24 @@ func _apply_world() -> void:
 		chest.rotation_degrees.y = day.tool_chest_yaw_degrees
 	for screen: Node in get_tree().get_nodes_in_group(&"computer_screen"):
 		(screen as ComputerScreen).set_supplies_enabled(day.supplies_tab_enabled)
+	for item_id: Variant in day.stock_overrides:
+		InventoryManager.set_stock(StringName(item_id), int(day.stock_overrides[item_id]))
+	if day.beats_scene != null:
+		_beats = day.beats_scene.instantiate()
+		add_child(_beats)
+
+
+## Story guests already staying at the start of the day: their record (for a satisfaction lock).
+func _bind_preexisting_records() -> void:
+	for g: StoryGuestData in day.story_guests:
+		if not g.preexisting:
+			continue
+		for rec: GuestRecord in GuestManager.get_guests():
+			if rec.display_name == g.display_name and rec.state == GuestRecord.State.STAYING:
+				_story_records[g.id] = rec
+				rec.persistent = g.persistent
+				if g.locked_satisfaction >= 0:
+					rec.satisfaction = g.locked_satisfaction
 
 
 ## The desk note has nothing to interact with, so its hint comes when the shift clock starts.
@@ -230,7 +261,11 @@ func _hint_kind(target: Interactable) -> StringName:
 				return &"fuel"
 			&"cleaning", &"soap", &"towels":
 				return &"supplies"
+			&"pillows", &"coffee", &"ice", &"bulbs":
+				return (owner_node as SupplyPoint).item_id
 		return &""
+	if owner_node is RoomServicePoint:
+		return &"tray"
 	if owner_node is GeneratorPoint:
 		return &"generator"
 	if owner_node is ToolChest:
@@ -259,23 +294,54 @@ func _on_story_time(minute: int) -> void:
 		if g.preexisting:
 			_try_preexisting_checkout(spawner, g, minute)
 		elif not _story_guests.has(g.id):
-			if minute >= _arrival_of(g):
+			if minute >= _arrival_of(g) and _can_arrive(g):
 				_spawn_story_guest(spawner, g)
 		elif g.stay_minutes > 0 and not _checkout_started.has(g.id):
 			var rec: GuestRecord = _story_records.get(g.id)
 			if rec != null and rec.state == GuestRecord.State.STAYING \
 					and minute >= rec.checkin_minute + g.stay_minutes:
 				_start_checkout(spawner, g, rec)
+	_tick_requests(minute)
 	_tick_idle(minute)
 
 
+## The next scripted service request phones in once its minute has come. If no guest can ask
+## yet (nobody staying, phone queue busy) it waits and tries again next minute.
+func _tick_requests(minute: int) -> void:
+	if _next_request >= day.request_minutes.size() or _next_request >= day.request_types.size():
+		return
+	if minute < day.request_minutes[_next_request]:
+		return
+	var dispatcher: PhoneDispatcher = get_tree().get_first_node_in_group(&"phone_dispatcher") as PhoneDispatcher
+	if dispatcher == null or dispatcher.queue_size() > 0:
+		return
+	var type: StringName = StringName(day.request_types[_next_request])
+	if not dispatcher.is_feasible(&"service", type):
+		return
+	dispatcher.queue_call(&"service", type)
+	_next_request += 1
+
+
+## A guest who books by phone only comes once the booking exists (and was not cancelled).
+func _can_arrive(g: StoryGuestData) -> bool:
+	if g.booking_event == &"":
+		return true
+	if not _bookings.has(g.id):
+		return false
+	var res: ReservationData = RoomManager.get_reservation(_bookings[g.id])
+	return res != null and res.status == ReservationData.Status.PENDING
+
+
 func _spawn_story_guest(spawner: GuestSpawner, g: StoryGuestData) -> void:
-	var guest: Guest = spawner.spawn_story_guest(g)
+	var guest: Guest = spawner.spawn_story_guest(g, _bookings.get(g.id, ""))
 	if guest == null:
 		return  # no free desk slot: try again next minute
 	_story_guests[g.id] = guest
 	_story_records[g.id] = guest.record
 	guest.checked_in.connect(_on_story_checked_in.bind(g))
+	if g.has_companion:
+		var companion: Follower = Follower.create(guest, g.companion_tint)
+		get_parent().add_child(companion)
 
 
 ## A guest who was already staying at the start of the day comes down to check out.
@@ -294,7 +360,7 @@ func _try_preexisting_checkout(spawner: GuestSpawner, g: StoryGuestData, minute:
 
 
 func _start_checkout(spawner: GuestSpawner, g: StoryGuestData, rec: GuestRecord) -> void:
-	var guest: Guest = spawner.spawn_checkout(rec)
+	var guest: Guest = spawner.spawn_checkout(rec, g)
 	if guest == null:
 		return  # desk full: next minute
 	_checkout_started[g.id] = true
@@ -350,7 +416,8 @@ func _is_busy() -> bool:
 func _pull_next_arrival(minute: int) -> bool:
 	var best: StoryGuestData = null
 	for g: StoryGuestData in day.story_guests:
-		var pending: bool = not _checkout_started.has(g.id) if g.preexisting else not _story_guests.has(g.id)
+		var pending: bool = not _checkout_started.has(g.id) if g.preexisting \
+				else not _story_guests.has(g.id) and _can_arrive(g)
 		var t: int = _arrival_of(g)
 		if not pending or t <= minute or t - minute > day.idle_pull_window:
 			continue
@@ -461,8 +528,26 @@ func _on_satisfaction_changed(guest_id: int, value: int) -> void:
 
 func _on_call_ended(call_id: StringName, _choice: int) -> void:
 	for e: EventData in day.events.events if day.events != null else []:
-		if e.id == day.guests_wait_for_event and e.phone_call != null and e.phone_call.id == call_id:
+		if e.phone_call == null or e.phone_call.id != call_id:
+			continue
+		if e.id == day.guests_wait_for_event:
 			EventManager.set_flag(FLAG_GUESTS_OPEN)
+		for g: StoryGuestData in day.story_guests:
+			if g.booking_event == e.id and not _bookings.has(g.id):
+				_book(g)
+
+
+## A story guest's phone booking: a reservation for their arrival time.
+func _book(g: StoryGuestData) -> void:
+	var res: ReservationData = ReservationData.new()
+	res.id = GuestManager.next_reservation_id()
+	res.guest_name = g.display_name
+	res.arrival_minute = g.arrival_minute
+	res.requested_room_id = g.requested_room
+	RoomManager.add_reservation(res)
+	_bookings[g.id] = res.id
+	get_tree().call_group("hud", "show_message", "Booked: %s, arriving around %s." % [
+			g.display_name, ShiftManager.format_minute(g.arrival_minute)])
 
 
 func _close_room(room_id: int) -> void:
@@ -487,6 +572,9 @@ func is_closing_pending() -> bool:
 ## Chores are done: dusk falls, a single thud sounds behind the closed room and the
 ## "Check noise" spot appears. The scare fires at the spot or at the gate, whichever comes first.
 func begin_closing_beat() -> void:
+	if _beats != null and _beats.has_method(&"begin_closing_beat"):
+		_beats.call(&"begin_closing_beat")
+		return
 	if day == null or not day.closing_beat or _closing_active:
 		return
 	_closing_active = true
@@ -557,7 +645,18 @@ func finish_closing() -> void:
 	if not _awaiting_gate:
 		return
 	_awaiting_gate = false
+	await play_outro()
+
+
+## A story day with no scare closing beat ended at the gate (or a beats closing is done):
+## outro captions, the day's complete flag, then closing_finished. Safe to call once.
+func play_outro() -> void:
+	if _outro_playing:
+		return
+	_outro_playing = true
 	get_tree().call_group("player", "set_controls_enabled", false)
+	if _beats != null and _beats.has_method(&"play_gate_beat"):
+		await _beats.call(&"play_gate_beat")
 	var fade: ScreenFade = get_tree().get_first_node_in_group(&"screen_fade") as ScreenFade
 	for i: int in day.outro_captions.size():
 		var sub: String = day.outro_sub_captions[i] if i < day.outro_sub_captions.size() else ""

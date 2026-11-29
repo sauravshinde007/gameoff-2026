@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="TaskDatabase" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/task_database.gd" id="1_db"]
+[ext_resource type="Script" path="res://scripts/resources/task_data.gd" id="2_task"]
+
+[sub_resource type="Resource" id="T_clean03"]
+script = ExtResource("2_task")
+id = &"clean_room_03"
+text = "Clean Room 03 (Walt's note)."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_checkout"]
+script = ExtResource("2_task")
+id = &"check_out_guest"
+text = "Check out the guests leaving today."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_checkin"]
+script = ExtResource("2_task")
+id = &"check_in_guest"
+text = "Check in today's arrivals."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_serve"]
+script = ExtResource("2_task")
+id = &"serve_guests"
+text = "Bring guests what they ask for. Use the tray by their door."
+category = &"duty"
+
+[sub_resource type="Resource" id="T_supplies"]
+script = ExtResource("2_task")
+id = &"buy_supplies"
+text = "Order cleaning supplies on the computer."
+category = &"duty"
+mandatory = true
+
+[sub_resource type="Resource" id="T_generator"]
+script = ExtResource("2_task")
+id = &"check_generator"
+text = "Check the generator in the rear yard."
+category = &"duty"
+mandatory = true
+
+[resource]
+script = ExtResource("1_db")
+tasks = Array[ExtResource("2_task")]([SubResource("T_clean03"), SubResource("T_checkout"), SubResource("T_checkin"), SubResource("T_serve"), SubResource("T_supplies"), SubResource("T_generator")])
+note_title = "WALT"
+note_text = "Do 03. It's been sitting.
+Cleaning stock's low. Order more on the computer.
+Guests will call for towels and coffee. Coffee's $3.
+Generator acts up, tools are in the chest. Back in the slots.
+
+06 stays shut."

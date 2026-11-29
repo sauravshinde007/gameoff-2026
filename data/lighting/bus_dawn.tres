@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LightingPreset" format=3]
+
+[ext_resource type="Script" uid="uid://dqqicvbmm4cv2" path="res://scripts/resources/lighting_preset.gd" id="1_preset"]
+[ext_resource type="Texture2D" uid="uid://dmjf0j5q6h3px" path="res://assets/textures/sky/full_moon_night.png" id="2_sky"]
+
+[resource]
+script = ExtResource("1_preset")
+background_color = Color(0.3, 0.33, 0.35, 1)
+ambient_color = Color(0.42, 0.47, 0.52, 1)
+ambient_energy = 0.75
+fog_color = Color(0.36, 0.39, 0.41, 1)
+fog_depth_begin = 2.0
+fog_depth_end = 34.0
+fog_depth_curve = 0.9
+sun_color = Color(0.7, 0.62, 0.62, 1)
+sun_energy = 0.55
+sky_panorama = ExtResource("2_sky")
+sky_energy = 0.5
+sky_fog_affect = 0.92
+grade_brightness = 1.0
+grade_contrast = 1.32
+grade_saturation = 0.55
+retro_tint = Color(0.84, 0.93, 0.94, 1)
+retro_vignette = 0.68
+reception_light_scale = 0.0
+hallway_light_scale = 0.0
+exterior_light_scale = 0.0
+ambience = &"night_ambience"

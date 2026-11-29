@@ -173,6 +173,22 @@ func get_holder(room_id: int) -> String:
 	return _holds.get(room_id, "")
 
 
+## Story day start: drop the database's default guests and bookings, then fill only the given
+## rooms (room id -> guest name) as Occupied. Every other room starts Available.
+func set_start_state(occupied: Dictionary) -> void:
+	_reservations.clear()
+	_holds.clear()
+	issued_key_room_id = 0
+	for r: RoomData in _rooms:
+		# Guests staying overnight already hold their key, so it is not on the hook.
+		r.key_issued = occupied.has(r.id)
+		r.guest_name = String(occupied.get(r.id, ""))
+		r.status = RoomData.Status.OCCUPIED if occupied.has(r.id) else RoomData.Status.AVAILABLE
+		room_status_changed.emit(r.id, r.status)
+	reservations_changed.emit()
+	key_state_changed.emit()
+
+
 ## Available -> Needs Cleaning (story: a room that starts the day dirty).
 func set_needs_cleaning(room_id: int) -> bool:
 	var r: RoomData = get_room(room_id)

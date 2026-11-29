@@ -18,7 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="15_pause"]
 [ext_resource type="Script" uid="uid://cdtdo7qu3hdq3" path="res://scripts/components/foliage_batcher.gd" id="96_foliage"]
 [ext_resource type="Script" uid="uid://c3l0et1p557x1" path="res://scripts/components/csg_baker.gd" id="97_baker"]
-[ext_resource type="Script" path="res://scripts/sim/nav_baker.gd" id="98_nav"]
+[ext_resource type="Script" uid="uid://dohbrtl5apidl" path="res://scripts/sim/nav_baker.gd" id="98_nav"]
 [ext_resource type="Script" uid="uid://dwaf50ragbaqc" path="res://scripts/debug/perf_overlay.gd" id="98_perf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/retro_filter.tscn" id="99_retro"]
 [ext_resource type="Script" uid="uid://cgxirj46okk6q" path="res://scripts/sim/guest_spawner.gd" id="100_spawner"]
@@ -29,8 +29,8 @@
 [ext_resource type="Script" uid="uid://lou78x7vdqa7" path="res://scripts/sim/maintenance_system.gd" id="105_maint"]
 [ext_resource type="Script" uid="uid://c5ng55mdw8k4o" path="res://scripts/sim/shift_director.gd" id="106_dir"]
 [ext_resource type="Script" uid="uid://1gvcvtmml5jl" path="res://scripts/story/story_director.gd" id="107_story"]
-[ext_resource type="Script" path="res://scripts/sim/room_window_sync.gd" id="109_windows"]
-[ext_resource type="Resource" path="res://data/story/day_1.tres" id="108_day1"]
+[ext_resource type="Resource" uid="uid://pnljyvkusjmw" path="res://data/story/day_1.tres" id="108_day1"]
+[ext_resource type="Script" uid="uid://dprdjeo4rvi2d" path="res://scripts/sim/room_window_sync.gd" id="109_windows"]
 
 [sub_resource type="PanoramaSkyMaterial" id="Mat_sky"]
 filter = false
@@ -128,7 +128,7 @@ script = ExtResource("101_phone")
 [node name="SupplyPoints" type="Node3D" parent="Simulator" unique_id=391328242]
 
 [node name="Towels" parent="Simulator/SupplyPoints" unique_id=779058193 instance=ExtResource("102_supply")]
-transform = Transform3D(1, 0, 0, 0, 0.83876306, 0.5444966, 0, -0.5444966, 0.83876306, 0.35, 0.8974803, 3.4963899)
+transform = Transform3D(1, 0, 0, 0, 0.83876306, 0.5444966, 0, -0.5444966, 0.83876306, -0.060080558, 0.8974803, 3.67996)
 item_id = &"towels"
 point_size = Vector3(1.4, 1.7, 0.5)
 
@@ -178,7 +178,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 4.4)
 [node name="MaintenanceSystem" type="Node" parent="Simulator" unique_id=1187650104]
 script = ExtResource("105_maint")
 
-[node name="RoomWindowSync" type="Node" parent="Simulator"]
+[node name="RoomWindowSync" type="Node" parent="Simulator" unique_id=486205450]
 script = ExtResource("109_windows")
 
 [node name="ShiftDirector" type="Node" parent="Simulator" unique_id=706586031]
@@ -190,7 +190,7 @@ script = ExtResource("98_perf")
 [node name="CsgBaker" type="Node" parent="." unique_id=474352421]
 script = ExtResource("97_baker")
 
-[node name="NavBaker" type="NavigationRegion3D" parent="."]
+[node name="NavBaker" type="NavigationRegion3D" parent="." unique_id=214272811]
 script = ExtResource("98_nav")
 
 [node name="FoliageBatcher" type="Node" parent="." unique_id=1409307290]

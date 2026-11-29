@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Jim"
+text = "Hey hey! Two of us, one room. Make it the big one."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Bob"
+text = "They're all the same size, Jim."
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Jim"
+text = "Then make it the one nearest her."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Bob"
+text = "What time do you get off, sweetheart?"
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Jim"
+text = "We're celebrating. You should come celebrate."
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "I'll get your room sorted."
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "Jim"
+text = "Smile a bit. It's free."
+
+[resource]
+script = ExtResource("1_d")
+id = &"jim_d2_ask"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6")])
+choices = PackedStringArray("Keep it light: one room, two keys", "Tell them to stop", "Say you'll call the owner")

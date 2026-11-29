@@ -2,11 +2,21 @@
 
 [ext_resource type="Script" uid="uid://b2d61ikfgogxa" path="res://scripts/resources/supply_catalog.gd" id="1_cat"]
 [ext_resource type="Script" uid="uid://pjqkibjo5qyb" path="res://scripts/resources/supply_item.gd" id="2_item"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/towels.png" id="icon_towels"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/pillows.png" id="icon_pillows"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/soap.png" id="icon_soap"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/cleaning.png" id="icon_cleaning"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/fuel.png" id="icon_fuel"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/bulbs.png" id="icon_bulbs"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/ice.png" id="icon_ice"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/coffee.png" id="icon_coffee"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/items/tools.png" id="icon_tools"]
 
 [sub_resource type="Resource" id="I_towels"]
 script = ExtResource("2_item")
 id = &"towels"
 display_name = "Towels"
+icon = ExtResource("icon_towels")
 start_stock = 8
 buy_price = 3
 
@@ -14,6 +24,7 @@ buy_price = 3
 script = ExtResource("2_item")
 id = &"pillows"
 display_name = "Pillows"
+icon = ExtResource("icon_pillows")
 start_stock = 4
 buy_price = 6
 
@@ -21,6 +32,7 @@ buy_price = 6
 script = ExtResource("2_item")
 id = &"soap"
 display_name = "Soap"
+icon = ExtResource("icon_soap")
 start_stock = 8
 buy_price = 1
 
@@ -28,6 +40,7 @@ buy_price = 1
 script = ExtResource("2_item")
 id = &"cleaning"
 display_name = "Cleaning supplies"
+icon = ExtResource("icon_cleaning")
 start_stock = 5
 buy_price = 4
 
@@ -35,6 +48,7 @@ buy_price = 4
 script = ExtResource("2_item")
 id = &"fuel"
 display_name = "Fuel can"
+icon = ExtResource("icon_fuel")
 start_stock = 2
 buy_price = 12
 
@@ -42,6 +56,7 @@ buy_price = 12
 script = ExtResource("2_item")
 id = &"bulbs"
 display_name = "Light bulbs"
+icon = ExtResource("icon_bulbs")
 start_stock = 3
 buy_price = 3
 
@@ -49,6 +64,7 @@ buy_price = 3
 script = ExtResource("2_item")
 id = &"ice"
 display_name = "Ice"
+icon = ExtResource("icon_ice")
 tracked_stock = false
 carry_limit = 1
 
@@ -56,9 +72,18 @@ carry_limit = 1
 script = ExtResource("2_item")
 id = &"coffee"
 display_name = "Coffee"
+icon = ExtResource("icon_coffee")
+tracked_stock = false
+carry_limit = 1
+
+[sub_resource type="Resource" id="I_tools"]
+script = ExtResource("2_item")
+id = &"tools"
+display_name = "Tools"
+icon = ExtResource("icon_tools")
 tracked_stock = false
 carry_limit = 1
 
 [resource]
 script = ExtResource("1_cat")
-items = Array[ExtResource("2_item")]([SubResource("I_towels"), SubResource("I_pillows"), SubResource("I_soap"), SubResource("I_cleaning"), SubResource("I_fuel"), SubResource("I_bulbs"), SubResource("I_ice"), SubResource("I_coffee")])
+items = Array[ExtResource("2_item")]([SubResource("I_towels"), SubResource("I_pillows"), SubResource("I_soap"), SubResource("I_cleaning"), SubResource("I_fuel"), SubResource("I_bulbs"), SubResource("I_ice"), SubResource("I_coffee"), SubResource("I_tools")])

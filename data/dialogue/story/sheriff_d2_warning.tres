@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Afternoon. Sheriff Clark, county."
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "Afternoon, sheriff. Is something wrong?"
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "There's a man wanted in two counties. Armed robbery, assault. Last seen on this highway three days back."
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Average build, forties. Could be anyone. He might be sleeping in empty buildings, or posing as a guest. A tradesman, maybe."
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("2_l")
+speaker = "Sheriff Clark"
+text = "Anybody seem off to you? Guest, delivery, anyone hanging around who shouldn't be?"
+
+[sub_resource type="Resource" id="L5"]
+script = ExtResource("2_l")
+speaker = "Amy (thinking)"
+text = "Walt just laughed it off."
+required_flag = &"walt_d2_reported"
+
+[sub_resource type="Resource" id="L6"]
+script = ExtResource("2_l")
+speaker = "Amy (thinking)"
+text = "A used towel isn't evidence."
+required_flag = &"d2_room03_used"
+
+[sub_resource type="Resource" id="L7"]
+script = ExtResource("2_l")
+speaker = "Amy (thinking)"
+text = "I don't want to be the new girl who cries wolf."
+
+[resource]
+script = ExtResource("1_d")
+id = &"sheriff_d2_warning"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("L5"), SubResource("L6"), SubResource("L7")])
+choices = PackedStringArray("No, nothing.", "It's been quiet.", "Just the usual guests.")

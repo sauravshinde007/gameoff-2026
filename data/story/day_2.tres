@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="StoryDayData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_day_data.gd" id="1_day"]
+[ext_resource type="Resource" path="res://data/shift/day2_shift.tres" id="2_shift"]
+[ext_resource type="Resource" path="res://data/sim/day2_tuning.tres" id="3_tune"]
+[ext_resource type="Resource" path="res://data/tasks/day2_tasks.tres" id="4_tasks"]
+[ext_resource type="Resource" path="res://data/story/day2_events.tres" id="5_ev"]
+[ext_resource type="PackedScene" path="res://scenes/props/story/tool_chest.tscn" id="6_chest"]
+[ext_resource type="PackedScene" path="res://scenes/story/day2_beats.tscn" id="7_beats"]
+[ext_resource type="Script" path="res://scripts/resources/story_guest_data.gd" id="9_sg"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="dd"]
+[ext_resource type="Resource" path="res://data/story/garza_guest.tres" id="g_garza"]
+[ext_resource type="Resource" path="res://data/story/gray_d2_guest.tres" id="g_gray"]
+[ext_resource type="Resource" path="res://data/story/lee_guest.tres" id="g_lee"]
+[ext_resource type="Resource" path="res://data/story/tom_d2_guest.tres" id="g_tom"]
+[ext_resource type="Resource" path="res://data/story/jim_guest.tres" id="g_jim"]
+[ext_resource type="Resource" path="res://data/lighting/sunset.tres" id="n_sunset"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_00.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_01.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_02.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_03.tres" id="b3"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_04.tres" id="b4"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_05.tres" id="b5"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_06.tres" id="b6"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_07.tres" id="b7"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_08.tres" id="b8"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_09.tres" id="b9"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_10.tres" id="b10"]
+[ext_resource type="Resource" path="res://data/dialogue/story/day2_banter_11.tres" id="b11"]
+
+[resource]
+script = ExtResource("1_day")
+day_number = 2
+shift = ExtResource("2_shift")
+tuning = ExtResource("3_tune")
+tasks = ExtResource("4_tasks")
+events = ExtResource("5_ev")
+scripted_guest_enabled = false
+tool_chest_scene = ExtResource("6_chest")
+dirty_rooms = Array[int]([3])
+hints = {
+"chest": "Walt's tool chest. Take the tools when something breaks. Every one goes back.",
+"coffee": "Coffee maker. A pot is $3 to the guest. Needs power.",
+"computer": "The Supplies tab orders stock, paid from the motel's money.",
+"fuel": "Fuel can. Carry it out to the generator.",
+"generator": "Keep it fuelled, or the power goes.",
+"note": "Walt's note. He was here overnight.",
+"phone": "Guests call down for towels, pillows and coffee.",
+"pillows": "Spare pillows. Take what a guest asked for.",
+"supplies": "Take what you need. You can only carry a few.",
+"tray": "Each door has a tray. Leave what the guest asked for there."
+}
+story_guests = Array[ExtResource("9_sg")]([ExtResource("g_gray"), ExtResource("g_garza"), ExtResource("g_tom"), ExtResource("g_lee"), ExtResource("g_jim")])
+random_guests_on_idle_only = true
+idle_trigger_minutes = 40
+idle_pull_window = 90
+banter = Array[ExtResource("dd")]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3"), ExtResource("b4"), ExtResource("b5"), ExtResource("b6"), ExtResource("b7"), ExtResource("b8"), ExtResource("b9"), ExtResource("b10"), ExtResource("b11")])
+farewell_lines = PackedStringArray("Thanks. Slept like a log.", "Coffee was decent. Don't tell Walt I said so.", "Back on the road. Take care.", "Tell the owner his sign's still flickering.")
+closed_rooms = Array[int]([6])
+supplies_tab_enabled = true
+starting_guests = {
+1: "Mr. Garza",
+2: "Ms. Duval",
+5: "Mr. Gray"
+}
+stock_overrides = {
+"cleaning": 1
+}
+request_minutes = PackedInt32Array(570, 690, 840)
+request_types = PackedStringArray("towels", "coffee", "pillows")
+beats_scene = ExtResource("7_beats")
+lighting_preset = ExtResource("n_sunset")
+outro_captions = PackedStringArray("She catches the bus.")
+outro_sub_captions = PackedStringArray("")
+complete_flag = &"day_2_complete"
+end_title = "DAY 2 COMPLETE"

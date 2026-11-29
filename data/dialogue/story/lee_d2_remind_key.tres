@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dialogue_data.gd" id="1_d"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="2_l"]
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("2_l")
+speaker = "Mrs. Lee"
+text = "Is that my key, or are you still looking?"
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("2_l")
+speaker = "Amy"
+text = "One moment. It's on the rack."
+
+[resource]
+script = ExtResource("1_d")
+id = &"lee_d2_remind_key"
+lines = Array[ExtResource("2_l")]([SubResource("L0"), SubResource("L1")])
